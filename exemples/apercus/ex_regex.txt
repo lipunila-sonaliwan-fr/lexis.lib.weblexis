@@ -1,0 +1,12 @@
+<re.Match object; span=(12, 32), match='C-1042 le 2026-01-14'>
+group() : C-1042 le 2026-01-14 | group(1) : 1042 | date : 2026-01-14 | span : (12, 32)
+groupdict : {'date': '2026-01-14'}
+findall : ['C-1042', 'C-1077']
+findall (2 groupes) : [('27', '00'), ('49', '00')]
+  finditer : 27,00 € 33
+  finditer : 49,00 € 65
+sub : Commandes : C-1042 le 14/01 (27,00 €), C-1077 le 03/02 (49,00 €)
+sub + fonction : Commandes : C-1042 le 2026-01-14 (2700 c), C-1077 le 2026-02-03 (4900 c)
+split : ['a', 'b', 'c', 'd']
+re.compile('^c-\\d+$', re.IGNORECASE) True
+escape : 1\+1=2\ \?

@@ -1,0 +1,5 @@
+http://127.0.0.1:8765/get?q=caf%C3%A9+cr%C3%A8me&page=2
+{'page': '2', 'q': 'café crème'}
+http://127.0.0.1:8765/get?tag=roman&tag=policier&tri=prix
+http://127.0.0.1:8765/get?source=galerie&Mot=%C3%A9t%C3%A9&n=3
+{'Mot': 'été', 'n': '3', 'source': 'galerie'}

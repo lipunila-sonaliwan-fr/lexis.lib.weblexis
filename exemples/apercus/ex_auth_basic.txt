@@ -1,0 +1,5 @@
+tuple         : 200 {'authenticated': True, 'user': 'lecteur'}
+en-tête       : Basic bGVjdGV1cjp0aWxsZXVs
+HTTPBasicAuth : 200
+dans l'URL    : 200
+mauvais mot de passe : 401 Unauthorized | Basic realm="Fake Realm"

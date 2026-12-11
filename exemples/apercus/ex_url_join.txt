@@ -1,0 +1,9 @@
+erable.html            → https://carnet.exemple/articles/arbres/erable.html
+../outils/             → https://carnet.exemple/articles/outils/
+/contact               → https://carnet.exemple/contact
+?page=2                → https://carnet.exemple/articles/arbres/tilleul.html?page=2
+#commentaires          → https://carnet.exemple/articles/arbres/tilleul.html?v=2#commentaires
+//cdn.exemple/img.png  → https://cdn.exemple/img.png
+https://autre.exemple/ → https://autre.exemple/
+./photos/../plan.pdf   → https://carnet.exemple/articles/arbres/plan.pdf
+('https://carnet.exemple/a', 'b')

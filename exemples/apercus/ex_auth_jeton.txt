@@ -1,0 +1,4 @@
+jeton : jeton-f07b885d8d01fa7a | expire dans 3600 s
+/bearer : {'authenticated': True, 'token': 'jeton-f07b885d8d01fa7a'}
+PATCH : 200 Cuisine des quatre saisons stock = 8
+sans jeton : 401 {'erreur': 'jeton manquant ou invalide'} Bearer realm="api"

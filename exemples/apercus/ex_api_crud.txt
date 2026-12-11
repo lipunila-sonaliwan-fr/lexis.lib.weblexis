@@ -1,0 +1,6 @@
+créer     : 201 Created | Location : http://127.0.0.1:8765/api/livres/13 | id : 13
+lire      : 200 Le Goût du sel — Margot Delaunay | ETag : "livre-9-v1"
+modifier  : 200 prix = 25
+supprimer : 204 No Content ''
+introuvable : 404 {'erreur': 'livre introuvable', 'id': 99}
+invalide  : 422 ['le champ « titre » est obligatoire', 'le champ « auteur » est obligatoire']

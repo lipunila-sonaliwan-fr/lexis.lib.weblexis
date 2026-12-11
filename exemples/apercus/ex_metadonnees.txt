@@ -1,0 +1,6 @@
+titre    : Planter un tilleul — Carnet du jardin
+langue   : fr | charset : utf-8
+description : Choisir, planter et tailler un tilleul au jardin.
+Open Graph : {'og:title': 'Planter un tilleul', 'og:image': '/images/tilleul.jpg'}
+canonique : https://carnet.exemple/articles/tilleul
+feuilles de style : ['/css/site.css'] | scripts : ['/js/app.js']

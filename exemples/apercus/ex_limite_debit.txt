@@ -1,0 +1,5 @@
+requête 1 : 200 {'requete': 1} | restantes : 1
+requête 2 : 200 {'requete': 2} | restantes : 0
+requête 3 : 429, attendre 1 s
+requête 3 : 200 {'requete': 4} | restantes : 1
+requête 4 : 200 {'requete': 5} | restantes : 0

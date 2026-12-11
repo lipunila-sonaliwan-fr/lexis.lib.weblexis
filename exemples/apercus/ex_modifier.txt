@@ -1,0 +1,23 @@
+<ol class="liste" id="courses"><li>farine</li><li>levure</li><li>pain de campagne</li><li>gros sel</li><!-- à ne pas oublier --><li class="urgent">thé</li></ol>
+index de « thé » : 5 | enfants : 6
+<a href="https://exemple.org">
+ recettes
+</a>
+<ol class="liste" id="courses">
+ <li>
+  farine
+ </li>
+ <li>
+  levure
+ </li>
+ <li>
+  pain de campagne
+ </li>
+ <li>
+  gros sel
+ </li>
+ <!-- à ne pas oublier -->
+ <li class="urgent">
+  thé
+ </li>
+</ol>

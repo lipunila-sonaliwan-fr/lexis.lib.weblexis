@@ -1,0 +1,5 @@
+/gzip | Content-Encoding : gzip | Content-Length : 203 | décompressé : 267 octets
+    ['gzipped', 'headers', 'method', 'origin']
+/deflate | Content-Encoding : deflate | Content-Length : 190 | décompressé : 268 octets
+    ['deflated', 'headers', 'method', 'origin']
+octets bruts gzip : b'\x1f\x8b\x08' → 267 octets une fois décompressés

@@ -1,0 +1,5 @@
+crochet →  HTTPError 503 Server Error: Service Unavailable for url: http://127.0.0.1:8765/status/503
+GET /redirect/2 → 302
+GET /redirect/1 → 302
+GET /get → 200
+GET /status/503 → 503

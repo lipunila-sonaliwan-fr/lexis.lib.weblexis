@@ -1,0 +1,8 @@
+statut      : 200 OK
+encoding    : utf-8 | apparent : utf-8
+octets      : 455 | caractères : 455
+requête     : <PreparedRequest [GET]> GET http://127.0.0.1:8765/json
+elapsed < 5 s : True
+history     : [] | is_redirect : False
+diaporama   : Rencontre avec les auteurs — 3 diapositives
+2e diapositive : {'points': ['Lectures à voix haute', 'Dédicaces'], 'titre': 'Programme', 'type': 'liste'}

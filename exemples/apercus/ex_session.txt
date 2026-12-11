@@ -1,0 +1,5 @@
+url : http://127.0.0.1:8765/anything?langue=fr&page=1
+User-Agent : galerie/1.0 | X-Equipe : tilleuls
+cookie renvoyé : visiteur=v42
+cookies de la session : {'visiteur': 'v42'}
+X-Equipe présent : False | X-Requete : 1

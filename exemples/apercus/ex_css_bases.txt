@@ -1,0 +1,10 @@
+title          : [<title>Planter un tilleul — Carnet du jardin</title>]
+#principal h2  : [<h2>Calendrier</h2>, <h2>Conseils</h2>]
+li.important   : ['Creuser un trou deux fois plus large que la motte.', 'Tailler en hiver, hors gel.']
+.important.rappel : Tailler en hiver, hors gel.
+nav > a        : 3 liens directs
+a[href^=http]  : [<a href="https://autre.exemple/partenaire">Partenaire</a>]
+meta[property] : ['og:title', 'og:image']
+table td       : ['Novembre', 'Plantation', '3', 'Mars', 'Paillage', '1,5', 'Juillet', 'Arrosage', '0,5']
+select_one absent : None
+h1, h2         : ['Planter un tilleul', 'Calendrier', 'Conseils']

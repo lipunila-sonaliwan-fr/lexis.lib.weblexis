@@ -1,0 +1,11 @@
+class sans id : [<p class="titre"><b>L'histoire du Loir</b></p>, <p class="histoire">Il était une fois trois petites sœurs ; elles s'appelaient
+<a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>,
+<a class="soeur" href="http://exemple.org/lacie" id="lien2">Lacie</a> et
+<a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a> ;
+et elles vivaient au fond d'un puits.</p>, <p class="histoire">...</p>]
+href hors lacie : [<a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>, <a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a>]
+texte entouré de chaînes : [<p class="titre"><b>L'histoire du Loir</b></p>, <p class="histoire">Il était une fois trois petites sœurs ; elles s'appelaient
+<a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>,
+<a class="soeur" href="http://exemple.org/lacie" id="lien2">Lacie</a> et
+<a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a> ;
+et elles vivaient au fond d'un puits.</p>, <a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>, <a class="soeur" href="http://exemple.org/lacie" id="lien2">Lacie</a>, <a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a>, <p class="histoire">...</p>]

@@ -1,0 +1,5 @@
+<PreparedRequest [POST]> POST http://127.0.0.1:8765/anything?v=2
+en-têtes : {'X-Client': 'galerie', 'Content-Type': 'application/json', 'Content-Length': '22'}
+corps    : {"titre": "Brouillon"} | path_url : /anything?v=2
+reçu     : {'titre': 'Version finale'} 27
+avec la session : s1 python-requests/2.32.3 (weblexis 1.0)

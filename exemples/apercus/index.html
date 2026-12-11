@@ -1,0 +1,1841 @@
+<!doctype html><meta charset=utf-8><title>Galerie WebLexis</title><style>body{font-family:sans-serif;margin:24px;background:#f6f7f9;color:#1f2937}section{background:#fff;border:1px solid #e5e7eb;border-radius:6px;margin:14px 0;padding:12px 16px}pre{background:#f8fafc;padding:10px;overflow:auto;font-size:12px}h2{font-size:16px;margin:4px 0}small{color:#6b7280}details{margin-top:6px}</style><h1>Galerie WebLexis</h1><p>Requests et BeautifulSoup pour Lexis+ — résultats de tous les exemples (serveur de test local, données fictives).</p><section><h2>Première requête GET : statut, en-têtes, texte et JSON de la réponse</h2><small>Requests : les bases · EX_GET</small><pre>&lt;Response [200]&gt;
+status_code : 200 | ok : True | reason : OK
+Content-Type : application/json
+url : http://127.0.0.1:8765/get
+clés du JSON : [&#39;args&#39;, &#39;headers&#39;, &#39;origin&#39;, &#39;url&#39;]
+origin : 127.0.0.1 | User-Agent : python-requests/2.32.3 (weblexis 1.0)</pre><details><summary>Code</summary><pre>procedure EX_GET
+  &amp;&amp; Première requête GET : statut, en-têtes, texte et JSON de la réponse
+  locale r = web.get(SERVEUR + &quot;/get&quot;)
+  print(r)
+  print(&quot;status_code :&quot;, r.status_code, &quot;| ok :&quot;, r.ok, &quot;| reason :&quot;, r.reason)
+  print(&quot;Content-Type :&quot;, r.headers[&quot;content-type&quot;])
+  print(&quot;url :&quot;, r.url)
+  locale donnees = r:json()
+  print(&quot;clés du JSON :&quot;, web.list(web.dict_keys(donnees)))
+  print(&quot;origin :&quot;, donnees[&quot;origin&quot;], &quot;| User-Agent :&quot;, donnees.headers[&quot;User-Agent&quot;])
+retourner</pre></details></section><section><h2>Paramètres d&#39;URL : dictionnaire, valeurs multiples, liste de paires, encodage automatique</h2><small>Requests : les bases · EX_PARAMS</small><pre>http://127.0.0.1:8765/get?q=caf%C3%A9+cr%C3%A8me&amp;page=2
+{&#39;page&#39;: &#39;2&#39;, &#39;q&#39;: &#39;café crème&#39;}
+http://127.0.0.1:8765/get?tag=roman&amp;tag=policier&amp;tri=prix
+http://127.0.0.1:8765/get?source=galerie&amp;Mot=%C3%A9t%C3%A9&amp;n=3
+{&#39;Mot&#39;: &#39;été&#39;, &#39;n&#39;: &#39;3&#39;, &#39;source&#39;: &#39;galerie&#39;}</pre><details><summary>Code</summary><pre>procedure EX_PARAMS
+  &amp;&amp; Paramètres d&#39;URL : dictionnaire, valeurs multiples, liste de paires, encodage automatique
+  locale r = web.get(SERVEUR + &quot;/get&quot;, {params = {q = &quot;café crème&quot;, page = 2}})
+  print(r.url)
+  print(r:json().args)
+  &amp;&amp; une liste de valeurs produit un paramètre répété
+  r = web.get(SERVEUR + &quot;/get&quot;, {params = {tag = {&quot;roman&quot;, &quot;policier&quot;}, tri = &quot;prix&quot;}})
+  print(r.url)
+  &amp;&amp; une liste de paires garde l&#39;ordre et la casse des clés ; None (NONE) est ignoré
+  r = web.get(SERVEUR + &quot;/get?source=galerie&quot;, {params = {{&quot;Mot&quot;, &quot;été&quot;}, {&quot;vide&quot;, NONE}, {&quot;n&quot;, 3}}})
+  print(r.url)
+  print(r:json()[&quot;args&quot;])
+retourner</pre></details></section><section><h2>POST d&#39;un formulaire (data = dictionnaire → application/x-www-form-urlencoded)</h2><small>Requests : les bases · EX_POST_FORM</small><pre>Content-Type envoyé : application/x-www-form-urlencoded
+corps envoyé : nom=Zo%C3%A9+Martin&amp;ville=Villefleurie&amp;options=lettre&amp;options=ateliers
+{&#39;nom&#39;: &#39;Zoé Martin&#39;,
+ &#39;options&#39;: [&#39;lettre&#39;, &#39;ateliers&#39;],
+ &#39;ville&#39;: &#39;Villefleurie&#39;}
+&#39;ligne 1\nligne 2&#39;</pre><details><summary>Code</summary><pre>procedure EX_POST_FORM
+  &amp;&amp; POST d&#39;un formulaire (data = dictionnaire → application/x-www-form-urlencoded)
+  locale r = web.post(SERVEUR + &quot;/post&quot;, {data = {nom = &quot;Zoé Martin&quot;, ville = &quot;Villefleurie&quot;, options = {&quot;lettre&quot;, &quot;ateliers&quot;}}})
+  print(&quot;Content-Type envoyé :&quot;, r.request.headers[&quot;Content-Type&quot;])
+  print(&quot;corps envoyé :&quot;, r.request.body)
+  pprint(r:json().form)
+  &amp;&amp; data peut aussi être un texte brut
+  r = web.post(SERVEUR + &quot;/post&quot;, {data = &quot;ligne 1&quot; + car(10) + &quot;ligne 2&quot;, headers = {[&quot;Content-Type&quot;] = &quot;text/plain&quot;}})
+  print(web.repr(r:json().data))
+retourner</pre></details></section><section><h2>POST JSON (json = …) : sérialisation, Content-Type, lecture de la réponse</h2><small>Requests : les bases · EX_POST_JSON</small><pre>Content-Type : application/json
+corps : {&quot;client&quot;: &quot;C-042&quot;, &quot;lignes&quot;: [{&quot;livre&quot;: 2, &quot;quantite&quot;: 1}, {&quot;livre&quot;: 6, &quot;quantite&quot;: 2}], &quot;cadeau&quot;: true, &quot;note&quot;: null}
+le serveur a reçu : {&#39;cadeau&#39;: True, &#39;client&#39;: &#39;C-042&#39;, &#39;lignes&#39;: [{&#39;livre&#39;: 2, &#39;quantite&#39;: 1}, {&#39;livre&#39;: 6, &#39;quantite&#39;: 2}], &#39;note&#39;: None}
+deuxième ligne : {&#39;livre&#39;: 6, &#39;quantite&#39;: 2} | note : None True</pre><details><summary>Code</summary><pre>procedure EX_POST_JSON
+  &amp;&amp; POST JSON (json = …) : sérialisation, Content-Type, lecture de la réponse
+  locale commande = {client = &quot;C-042&quot;, lignes = {{livre = 2, quantite = 1}, {livre = 6, quantite = 2}}, cadeau = vrai, note = NONE}
+  locale r = web.post(SERVEUR + &quot;/post&quot;, {json = commande})
+  print(&quot;Content-Type :&quot;, r.request.headers[&quot;Content-Type&quot;])
+  print(&quot;corps :&quot;, r.request.body)
+  locale recu = r:json()[&quot;json&quot;]
+  print(&quot;le serveur a reçu :&quot;, recu)
+  print(&quot;deuxième ligne :&quot;, recu.lignes[2], &quot;| note :&quot;, recu.note, web.isnone(recu.note))
+retourner</pre></details></section><section><h2>PUT, PATCH, DELETE, HEAD et OPTIONS</h2><small>Requests : les bases · EX_METHODES</small><pre>PUT    : {&#39;statut&#39;: &#39;lu&#39;}
+PATCH  : {&#39;note&#39;: 5}
+DELETE : {&#39;id&#39;: &#39;7&#39;}
+HEAD   : 200 | corps : &#39;&#39; | Content-Length : 281
+OPTIONS: OPTIONS
+request: http://127.0.0.1:8765/anything/x?a=1</pre><details><summary>Code</summary><pre>procedure EX_METHODES
+  &amp;&amp; PUT, PATCH, DELETE, HEAD et OPTIONS
+  print(&quot;PUT    :&quot;, web.put(SERVEUR + &quot;/put&quot;, {data = {statut = &quot;lu&quot;}}):json().form)
+  print(&quot;PATCH  :&quot;, web.patch(SERVEUR + &quot;/patch&quot;, {json = {note = 5}}):json().json)
+  print(&quot;DELETE :&quot;, web.delete(SERVEUR + &quot;/delete&quot;, {params = {id = 7}}):json().args)
+  locale r = web.head(SERVEUR + &quot;/get&quot;)
+  print(&quot;HEAD   :&quot;, r.status_code, &quot;| corps :&quot;, web.repr(r.text), &quot;| Content-Length :&quot;, r.headers[&quot;Content-Length&quot;])
+  print(&quot;OPTIONS:&quot;, web.options(SERVEUR + &quot;/anything&quot;):json().method)
+  &amp;&amp; request(méthode, url) : la forme générale
+  print(&quot;request:&quot;, web.request(&quot;GET&quot;, SERVEUR + &quot;/anything/x&quot;, {params = {a = 1}}):json().url)
+retourner</pre></details></section><section><h2>En-têtes personnalisés et dictionnaire insensible à la casse (CaseInsensitiveDict)</h2><small>Requests : les bases · EX_ENTETES</small><pre>{&#39;Accept&#39;: &#39;*/*&#39;,
+ &#39;Accept-Encoding&#39;: &#39;gzip, deflate&#39;,
+ &#39;Accept-Language&#39;: &#39;fr-FR&#39;,
+ &#39;Connection&#39;: &#39;keep-alive&#39;,
+ &#39;Host&#39;: &#39;127.0.0.1:8765&#39;,
+ &#39;User-Agent&#39;: &#39;galerie-weblexis/1.0&#39;,
+ &#39;X-Trace&#39;: &#39;abc123&#39;}
+application/json = application/json
+True (absent)
+{&#39;Accept&#39;: &#39;text/html&#39;, &#39;Cache-Control&#39;: &#39;no-cache&#39;} no-cache 2</pre><details><summary>Code</summary><pre>procedure EX_ENTETES
+  &amp;&amp; En-têtes personnalisés et dictionnaire insensible à la casse (CaseInsensitiveDict)
+  locale ent = {[&quot;User-Agent&quot;] = &quot;galerie-weblexis/1.0&quot;, accept_language = &quot;fr-FR&quot;, [&quot;X-Trace&quot;] = &quot;abc123&quot;}
+  locale r = web.get(SERVEUR + &quot;/headers&quot;, {headers = ent})
+  pprint(r:json().headers)
+  &amp;&amp; les en-têtes de la réponse se lisent sans souci de casse
+  print(r.headers[&quot;CONTENT-TYPE&quot;], &quot;=&quot;, r.headers[&quot;content-type&quot;])
+  print(&quot;Server&quot; $ web.str(r.headers:keys()), r.headers:get(&quot;X-Absent&quot;, &quot;(absent)&quot;))
+  locale h = web.CaseInsensitiveDict({accept = &quot;text/html&quot;})
+  h[&quot;Cache-Control&quot;] = &quot;no-cache&quot;
+  print(h, h[&quot;cache-control&quot;], #h)
+retourner</pre></details></section><section><h2>L&#39;objet Response : propriétés utiles et requête d&#39;origine</h2><small>Requests : les bases · EX_REPONSE</small><pre>statut      : 200 OK
+encoding    : utf-8 | apparent : utf-8
+octets      : 455 | caractères : 455
+requête     : &lt;PreparedRequest [GET]&gt; GET http://127.0.0.1:8765/json
+elapsed &lt; 5 s : True
+history     : [] | is_redirect : False
+diaporama   : Rencontre avec les auteurs — 3 diapositives
+2e diapositive : {&#39;points&#39;: [&#39;Lectures à voix haute&#39;, &#39;Dédicaces&#39;], &#39;titre&#39;: &#39;Programme&#39;, &#39;type&#39;: &#39;liste&#39;}</pre><details><summary>Code</summary><pre>procedure EX_REPONSE
+  &amp;&amp; L&#39;objet Response : propriétés utiles et requête d&#39;origine
+  locale r = web.get(SERVEUR + &quot;/json&quot;)
+  print(&quot;statut      :&quot;, r.status_code, r.reason)
+  print(&quot;encoding    :&quot;, r.encoding, &quot;| apparent :&quot;, r.apparent_encoding)
+  print(&quot;octets      :&quot;, #r.content, &quot;| caractères :&quot;, #r.text)
+  print(&quot;requête     :&quot;, r.request, r.request.method, r.request.url)
+  print(&quot;elapsed &lt; 5 s :&quot;, r.elapsed:total_seconds() &lt; 5)
+  print(&quot;history     :&quot;, r.history, &quot;| is_redirect :&quot;, r.is_redirect)
+  locale d = r:json()
+  print(&quot;diaporama   :&quot;, d.diaporama.titre, &quot;—&quot;, #d.diaporama.diapositives, &quot;diapositives&quot;)
+  print(&quot;2e diapositive :&quot;, d.diaporama.diapositives[2])
+retourner</pre></details></section><section><h2>Codes de statut : requests.codes, ok, raise_for_status</h2><small>Requests : les bases · EX_CODES</small><pre>codes.ok = 200 | codes.not_found = 404 | codes.teapot = 418
+200 OK → ok : True
+201 Created → ok : True
+404 Not Found → ok : False
+418 I&#39;m a Teapot → ok : False
+500 Internal Server Error → ok : False
+HTTPError : 404 Client Error: Not Found for url: http://127.0.0.1:8765/status/404
+réponse attachée : &lt;Response [404]&gt; 404</pre><details><summary>Code</summary><pre>procedure EX_CODES
+  &amp;&amp; Codes de statut : requests.codes, ok, raise_for_status
+  locale codes = web.codes()
+  print(&quot;codes.ok =&quot;, codes.ok, &quot;| codes.not_found =&quot;, codes.not_found, &quot;| codes.teapot =&quot;, codes.teapot)
+  pour chaque st dans {200, 201, 404, 418, 500}
+    locale r = web.get(SERVEUR + &quot;/status/&quot; + st)
+    print(st, r.reason, &quot;→ ok :&quot;, r.ok)
+  suivant
+  locale r = web.get(SERVEUR + &quot;/status/404&quot;)
+  essayer
+    r:raise_for_status()
+  capturer e
+    print(e.type + &quot; :&quot;, e.message)
+    print(&quot;réponse attachée :&quot;, e.response, e.response.status_code)
+  finessayer
+retourner</pre></details></section><section><h2>Exceptions : hiérarchie et capture (essayer … capturer e)</h2><small>Requests : les bases · EX_ERREURS</small><pre>serveur absent → ConnectionError | RequestException : True | ValueError : False
+schéma manquant → MissingSchema | RequestException : True | ValueError : True
+schéma non pris en charge → InvalidSchema | RequestException : True | ValueError : True
+hôte manquant → InvalidURL | RequestException : True | ValueError : True
+JSON invalide → JSONDecodeError(&#39;Expecting value: line 1 column 1 (char 0)&#39;)
+mro : [&#39;JSONDecodeError&#39;, &#39;InvalidJSONError&#39;, &#39;RequestException&#39;, &#39;IOError&#39;, &#39;OSError&#39;, &#39;ValueError&#39;, &#39;Exception&#39;]</pre><details><summary>Code</summary><pre>procedure EX_ERREURS
+  &amp;&amp; Exceptions : hiérarchie et capture (essayer … capturer e)
+  locale essais = {{&quot;http://127.0.0.1:1/&quot;, &quot;serveur absent&quot;}, {&quot;exemple.org/page&quot;, &quot;schéma manquant&quot;}, {&quot;ftp://exemple.org/&quot;, &quot;schéma non pris en charge&quot;}, {&quot;http://&quot;, &quot;hôte manquant&quot;}}
+  pour chaque t dans essais
+    essayer
+      web.get(t[1], {timeout = 2})
+    capturer e
+      print(t[2], &quot;→&quot;, e.type, &quot;| RequestException :&quot;, e:est(&quot;RequestException&quot;), &quot;| ValueError :&quot;, e:est(&quot;ValueError&quot;))
+    finessayer
+  suivant
+  essayer
+    web.get(SERVEUR + &quot;/json&quot;):json()
+    web.get(SERVEUR + &quot;/html&quot;):json()
+  capturer e
+    print(&quot;JSON invalide →&quot;, web.repr(e))
+    print(&quot;mro :&quot;, e:mro())
+  finessayer
+retourner</pre></details></section><section><h2>Délais : timeout = secondes, ou (connexion, lecture)</h2><small>Requests : les bases · EX_TIMEOUT</small><pre>réponse en moins de 5 s : 200
+ReadTimeout : HTTPConnectionPool(host=&#39;127.0.0.1&#39;, port=8765): Read timed out. (read timeout=0.5)
+est un Timeout : True | est un ConnectionError : False
+tuple (3, 0.5) → ReadTimeout</pre><details><summary>Code</summary><pre>procedure EX_TIMEOUT
+  &amp;&amp; Délais : timeout = secondes, ou (connexion, lecture)
+  locale r = web.get(SERVEUR + &quot;/delay/1&quot;, {timeout = 5})
+  print(&quot;réponse en moins de 5 s :&quot;, r.status_code)
+  essayer
+    web.get(SERVEUR + &quot;/delay/2&quot;, {timeout = 0.5})
+  capturer e
+    print(e.type, &quot;:&quot;, e.message)
+    print(&quot;est un Timeout :&quot;, e:est(&quot;Timeout&quot;), &quot;| est un ConnectionError :&quot;, e:est(&quot;ConnectionError&quot;))
+  finessayer
+  essayer
+    web.get(SERVEUR + &quot;/delay/2&quot;, {timeout = web.tuple(3, 0.5)})
+  capturer e
+    print(&quot;tuple (3, 0.5) →&quot;, e.type)
+  finessayer
+retourner</pre></details></section><section><h2>Redirections : history, allow_redirects = faux, POST → GET (303), limite</h2><small>Requests : les bases · EX_REDIRECTIONS</small><pre>url finale : http://127.0.0.1:8765/get
+   302 http://127.0.0.1:8765/redirect/3 → /redirect/2
+   302 http://127.0.0.1:8765/redirect/2 → /redirect/1
+   302 http://127.0.0.1:8765/redirect/1 → /get
+sans suivre : 302 True /redirect/2 | suivante : http://127.0.0.1:8765/redirect/2
+POST puis 303 → GET http://127.0.0.1:8765/get
+TooManyRedirects : Exceeded 2 redirects.</pre><details><summary>Code</summary><pre>procedure EX_REDIRECTIONS
+  &amp;&amp; Redirections : history, allow_redirects = faux, POST → GET (303), limite
+  locale r = web.get(SERVEUR + &quot;/redirect/3&quot;)
+  print(&quot;url finale :&quot;, r.url)
+  pour chaque h dans r.history
+    print(&quot;  &quot;, h.status_code, h.url, &quot;→&quot;, h.headers[&quot;Location&quot;])
+  suivant
+  r = web.get(SERVEUR + &quot;/redirect/3&quot;, {allow_redirects = faux})
+  print(&quot;sans suivre :&quot;, r.status_code, r.is_redirect, r.headers[&quot;Location&quot;], &quot;| suivante :&quot;, r.next.url)
+  r = web.post(SERVEUR + &quot;/redirect-to&quot;, {params = {url = &quot;/get&quot;, status_code = 303}, data = {a = 1}})
+  print(&quot;POST puis 303 →&quot;, r.request.method, r.url)
+  locale s = web.Session_()
+  s.max_redirects = 2
+  essayer
+    s:get(SERVEUR + &quot;/redirect/5&quot;)
+  capturer e
+    print(e.type, &quot;:&quot;, e.message)
+  finessayer
+retourner</pre></details></section><section><h2>Cookies : envoyer, recevoir, RequestsCookieJar</h2><small>Requests : les bases · EX_COOKIES</small><pre>envoyés : {&#39;langue&#39;: &#39;fr&#39;, &#39;theme&#39;: &#39;sombre&#39;}
+Set-Cookie : panier=3; Path=/, visite=1; Path=/
+r.cookies : &lt;RequestsCookieJar[&lt;Cookie panier=3 for 127.0.0.1/&gt;, &lt;Cookie visite=1 for 127.0.0.1/&gt;]&gt;
+dictionnaire : {&#39;panier&#39;: &#39;3&#39;, &#39;visite&#39;: &#39;1&#39;} | panier = 3
+&lt;RequestsCookieJar[&lt;Cookie jeton=x1 for 127.0.0.1/cookies&gt;, &lt;Cookie autre=y2 for 127.0.0.1/ailleurs&gt;]&gt;
+selon le chemin : {&#39;jeton&#39;: &#39;x1&#39;}</pre><details><summary>Code</summary><pre>procedure EX_COOKIES
+  &amp;&amp; Cookies : envoyer, recevoir, RequestsCookieJar
+  locale r = web.get(SERVEUR + &quot;/cookies&quot;, {cookies = {theme = &quot;sombre&quot;, langue = &quot;fr&quot;}})
+  print(&quot;envoyés :&quot;, r:json().cookies)
+  r = web.get(SERVEUR + &quot;/cookies/set?panier=3&amp;visite=1&quot;, {allow_redirects = faux})
+  print(&quot;Set-Cookie :&quot;, r.headers[&quot;Set-Cookie&quot;])
+  print(&quot;r.cookies :&quot;, r.cookies)
+  print(&quot;dictionnaire :&quot;, r.cookies:get_dict(), &quot;| panier =&quot;, r.cookies[&quot;panier&quot;])
+  locale jar = web.RequestsCookieJar()
+  jar:set(&quot;jeton&quot;, &quot;x1&quot;, {domain = &quot;127.0.0.1&quot;, path = &quot;/cookies&quot;})
+  jar:set(&quot;autre&quot;, &quot;y2&quot;, {domain = &quot;127.0.0.1&quot;, path = &quot;/ailleurs&quot;})
+  print(jar)
+  print(&quot;selon le chemin :&quot;, web.get(SERVEUR + &quot;/cookies&quot;, {cookies = jar}):json().cookies)
+retourner</pre></details></section><section><h2>Request et PreparedRequest : préparer, inspecter, modifier puis envoyer</h2><small>Requests : les bases · EX_REQUETE_PREPAREE</small><pre>&lt;PreparedRequest [POST]&gt; POST http://127.0.0.1:8765/anything?v=2
+en-têtes : {&#39;X-Client&#39;: &#39;galerie&#39;, &#39;Content-Type&#39;: &#39;application/json&#39;, &#39;Content-Length&#39;: &#39;22&#39;}
+corps    : {&quot;titre&quot;: &quot;Brouillon&quot;} | path_url : /anything?v=2
+reçu     : {&#39;titre&#39;: &#39;Version finale&#39;} 27
+avec la session : s1 python-requests/2.32.3 (weblexis 1.0)</pre><details><summary>Code</summary><pre>procedure EX_REQUETE_PREPAREE
+  &amp;&amp; Request et PreparedRequest : préparer, inspecter, modifier puis envoyer
+  locale req = web.Request_(&quot;POST&quot;, SERVEUR + &quot;/anything&quot;, {params = {v = 2}, json = {titre = &quot;Brouillon&quot;}, headers = {x_client = &quot;galerie&quot;}})
+  locale p = req:prepare()
+  print(p, p.method, p.url)
+  print(&quot;en-têtes :&quot;, p.headers)
+  print(&quot;corps    :&quot;, p.body, &quot;| path_url :&quot;, p.path_url)
+  p.body = web.dumps({titre = &quot;Version finale&quot;})
+  locale s = web.Session_()
+  locale r = s:send(p, {timeout = 5})
+  print(&quot;reçu     :&quot;, r:json().json, r:json().headers[&quot;Content-Length&quot;])
+  &amp;&amp; prepare_request fusionne les réglages de la session
+  s.headers:update({[&quot;X-Session&quot;] = &quot;s1&quot;})
+  locale p2 = s:prepare_request(web.Request_(&quot;GET&quot;, SERVEUR + &quot;/headers&quot;))
+  print(&quot;avec la session :&quot;, p2.headers[&quot;X-Session&quot;], p2.headers[&quot;User-Agent&quot;])
+retourner</pre></details></section><section><h2>Session : en-têtes, paramètres et cookies conservés d&#39;une requête à l&#39;autre</h2><small>Requests : sessions, sécurité, flux · EX_SESSION</small><pre>url : http://127.0.0.1:8765/anything?langue=fr&amp;page=1
+User-Agent : galerie/1.0 | X-Equipe : tilleuls
+cookie renvoyé : visiteur=v42
+cookies de la session : {&#39;visiteur&#39;: &#39;v42&#39;}
+X-Equipe présent : False | X-Requete : 1</pre><details><summary>Code</summary><pre>procedure EX_SESSION
+  &amp;&amp; Session : en-têtes, paramètres et cookies conservés d&#39;une requête à l&#39;autre
+  locale s = web.Session_()
+  s.headers:update({[&quot;User-Agent&quot;] = &quot;galerie/1.0&quot;, [&quot;X-Equipe&quot;] = &quot;tilleuls&quot;})
+  s.params = {langue = &quot;fr&quot;}
+  s:get(SERVEUR + &quot;/cookies/set/visiteur/v42&quot;)
+  locale r = s:get(SERVEUR + &quot;/anything&quot;, {params = {page = 1}})
+  print(&quot;url :&quot;, r:json().url)
+  print(&quot;User-Agent :&quot;, r:json().headers[&quot;User-Agent&quot;], &quot;| X-Equipe :&quot;, r:json().headers[&quot;X-Equipe&quot;])
+  print(&quot;cookie renvoyé :&quot;, r:json().headers[&quot;Cookie&quot;])
+  print(&quot;cookies de la session :&quot;, s.cookies:get_dict())
+  &amp;&amp; les options de la requête l&#39;emportent ; None retire un en-tête de la session
+  r = s:get(SERVEUR + &quot;/headers&quot;, {headers = {[&quot;X-Equipe&quot;] = NONE, [&quot;X-Requete&quot;] = &quot;1&quot;}})
+  print(&quot;X-Equipe présent :&quot;, r:json().headers[&quot;X-Equipe&quot;] &lt;&gt; nul, &quot;| X-Requete :&quot;, r:json().headers[&quot;X-Requete&quot;])
+  s:close()
+retourner</pre></details></section><section><h2>Authentification HTTP Basic : tuple, HTTPBasicAuth, utilisateur dans l&#39;URL, échec 401</h2><small>Requests : sessions, sécurité, flux · EX_AUTH_BASIC</small><pre>tuple         : 200 {&#39;authenticated&#39;: True, &#39;user&#39;: &#39;lecteur&#39;}
+en-tête       : Basic bGVjdGV1cjp0aWxsZXVs
+HTTPBasicAuth : 200
+dans l&#39;URL    : 200
+mauvais mot de passe : 401 Unauthorized | Basic realm=&quot;Fake Realm&quot;</pre><details><summary>Code</summary><pre>procedure EX_AUTH_BASIC
+  &amp;&amp; Authentification HTTP Basic : tuple, HTTPBasicAuth, utilisateur dans l&#39;URL, échec 401
+  locale url_auth = SERVEUR + &quot;/basic-auth/lecteur/tilleul&quot;
+  locale r = web.get(url_auth, {auth = web.tuple(&quot;lecteur&quot;, &quot;tilleul&quot;)})
+  print(&quot;tuple         :&quot;, r.status_code, r:json())
+  print(&quot;en-tête       :&quot;, r.request.headers[&quot;Authorization&quot;])
+  r = web.get(url_auth, {auth = web.HTTPBasicAuth(&quot;lecteur&quot;, &quot;tilleul&quot;)})
+  print(&quot;HTTPBasicAuth :&quot;, r.status_code)
+  r = web.get(remplacertexte(url_auth, &quot;http://&quot;, &quot;http://lecteur:tilleul@&quot;))
+  print(&quot;dans l&#39;URL    :&quot;, r.status_code)
+  r = web.get(url_auth, {auth = web.tuple(&quot;lecteur&quot;, &quot;erreur&quot;)})
+  print(&quot;mauvais mot de passe :&quot;, r.status_code, r.reason, &quot;|&quot;, r.headers[&quot;WWW-Authenticate&quot;])
+retourner</pre></details></section><section><h2>Authentification Digest (défi 401, puis réponse MD5 calculée)</h2><small>Requests : sessions, sécurité, flux · EX_AUTH_DIGEST</small><pre>200 {&#39;authenticated&#39;: True, &#39;user&#39;: &#39;lecteur&#39;}
+historique : [&lt;Response [401]&gt;] | défi reçu : Digest realm=&quot;tests@weblexis.exemple&quot;, n…
+réponse envoyée : Digest username=&quot;lecteur&quot;, realm=&quot;tests@weblexis.exe…
+SHA-256 : 200 True</pre><details><summary>Code</summary><pre>procedure EX_AUTH_DIGEST
+  &amp;&amp; Authentification Digest (défi 401, puis réponse MD5 calculée)
+  locale r = web.get(SERVEUR + &quot;/digest-auth/auth/lecteur/tilleul&quot;, {auth = web.HTTPDigestAuth(&quot;lecteur&quot;, &quot;tilleul&quot;)})
+  print(r.status_code, r:json())
+  print(&quot;historique :&quot;, r.history, &quot;| défi reçu :&quot;, gauche(r.history[1].headers[&quot;WWW-Authenticate&quot;], 40) + &quot;…&quot;)
+  print(&quot;réponse envoyée :&quot;, gauche(r.request.headers[&quot;Authorization&quot;], 52) + &quot;…&quot;)
+  r = web.get(SERVEUR + &quot;/digest-auth/auth/lecteur/tilleul/SHA-256&quot;, {auth = web.HTTPDigestAuth(&quot;lecteur&quot;, &quot;tilleul&quot;)})
+  print(&quot;SHA-256 :&quot;, r.status_code, r:json().authenticated)
+retourner</pre></details></section><section><h2>OAuth2 « client credentials » puis jeton Bearer via une authentification personnalisée</h2><small>Requests : sessions, sécurité, flux · EX_AUTH_JETON</small><pre>jeton : jeton-f07b885d8d01fa7a | expire dans 3600 s
+/bearer : {&#39;authenticated&#39;: True, &#39;token&#39;: &#39;jeton-f07b885d8d01fa7a&#39;}
+PATCH : 200 Cuisine des quatre saisons stock = 8
+sans jeton : 401 {&#39;erreur&#39;: &#39;jeton manquant ou invalide&#39;} Bearer realm=&quot;api&quot;</pre><details><summary>Code</summary><pre>procedure EX_AUTH_JETON
+  &amp;&amp; OAuth2 « client credentials » puis jeton Bearer via une authentification personnalisée
+  locale r = web.post(SERVEUR + &quot;/api/jeton&quot;, {data = {grant_type = &quot;client_credentials&quot;}, auth = web.tuple(&quot;galerie&quot;, &quot;s3cr3t&quot;)})
+  locale jeton = r:json().access_token
+  print(&quot;jeton :&quot;, jeton, &quot;| expire dans&quot;, r:json().expires_in, &quot;s&quot;)
+  JETON_COURANT = jeton
+  &amp;&amp; une procédure qui reçoit la requête préparée et la complète
+  r = web.get(SERVEUR + &quot;/bearer&quot;, {auth = @AUTH_BEARER})
+  print(&quot;/bearer :&quot;, r:json())
+  r = web.patch(SERVEUR + &quot;/api/livres/3&quot;, {json = {stock = 8}, auth = @AUTH_BEARER})
+  print(&quot;PATCH :&quot;, r.status_code, r:json().titre, &quot;stock =&quot;, r:json().stock)
+  r = web.delete(SERVEUR + &quot;/api/livres/3&quot;)
+  print(&quot;sans jeton :&quot;, r.status_code, r:json(), r.headers[&quot;WWW-Authenticate&quot;])
+retourner
+
+fonction AUTH_BEARER(p)
+  &amp;&amp; authentification personnalisée : ajoute l&#39;en-tête Authorization
+  p.headers[&quot;Authorization&quot;] = &quot;Bearer &quot; + JETON_COURANT
+retourner p</pre></details></section><section><h2>Envoi de fichiers (multipart/form-data) : contenu, nom, type, champs de formulaire</h2><small>Requests : sessions, sécurité, flux · EX_FICHIERS</small><pre>Content-Type : multipart/form-data; boundary=…
+fichiers reçus : {&#39;inventaire&#39;: &#39;titre;prix\nLe Goût du sel;27,00\n&#39;, &#39;note&#39;: &#39;texte libre&#39;}
+champs reçus   : {&#39;magasin&#39;: &#39;Villefleurie&#39;}
+depuis le disque : {&#39;piece&#39;: &#39;Bonjour depuis un fichier&#39;}</pre><details><summary>Code</summary><pre>procedure EX_FICHIERS
+  &amp;&amp; Envoi de fichiers (multipart/form-data) : contenu, nom, type, champs de formulaire
+  locale contenu_csv = &quot;titre;prix&quot; + car(10) + &quot;Le Goût du sel;27,00&quot; + car(10)
+  locale r = web.post(SERVEUR + &quot;/post&quot;, {files = {inventaire = {&quot;inventaire.csv&quot;, contenu_csv, &quot;text/csv&quot;}, note = &quot;texte libre&quot;}, data = {magasin = &quot;Villefleurie&quot;}})
+  locale j = r:json()
+  print(&quot;Content-Type :&quot;, gauche(r.request.headers[&quot;Content-Type&quot;], 30) + &quot;…&quot;)
+  print(&quot;fichiers reçus :&quot;, j.files)
+  print(&quot;champs reçus   :&quot;, j.form)
+  &amp;&amp; un fichier du disque : open(chemin)
+  locale chemin = fichier.joindre(fichier.dossiertemp(), &quot;galerie_note.txt&quot;)
+  fichier.ecrire(chemin, &quot;Bonjour depuis un fichier&quot;)
+  r = web.post(SERVEUR + &quot;/post&quot;, {files = {piece = web.open(chemin, &quot;rb&quot;)}})
+  print(&quot;depuis le disque :&quot;, r:json().files)
+retourner</pre></details></section><section><h2>Télécharger en flux : stream = vrai, iter_content, écriture d&#39;un fichier binaire</h2><small>Requests : sessions, sécurité, flux · EX_TELECHARGEMENT</small><pre>200 image/png | flux terminé : False
+3 morceaux, taille du fichier : 83 octets
+signature PNG : b&#39;\x89PNG\r\n\x1a\n&#39;
+raw.read(4) : b&#39;lNt\x92&#39; | reste : b&#39;\x13%&quot;.1\xa1&#39;</pre><details><summary>Code</summary><pre>procedure EX_TELECHARGEMENT
+  &amp;&amp; Télécharger en flux : stream = vrai, iter_content, écriture d&#39;un fichier binaire
+  locale r = web.get(SERVEUR + &quot;/image/png&quot;, {stream = vrai})
+  print(r.status_code, r.headers[&quot;Content-Type&quot;], &quot;| flux terminé :&quot;, r.raw.closed)
+  locale chemin = fichier.joindre(fichier.dossiertemp(), &quot;galerie_image.png&quot;)
+  locale morceaux = r:iter_content(32)
+  fichier.ecrireoctets(chemin, joindre(morceaux, &quot;&quot;))
+  print(#morceaux, &quot;morceaux, taille du fichier :&quot;, fichier.taille(chemin), &quot;octets&quot;)
+  print(&quot;signature PNG :&quot;, web.repr(binaire.extraire(fichier.lireoctets(chemin), 1, 8)))
+  &amp;&amp; lecture brute par blocs (r.raw:read)
+  r = web.get(SERVEUR + &quot;/bytes/10&quot;, {params = {seed = 7}, stream = vrai})
+  print(&quot;raw.read(4) :&quot;, web.repr(r.raw:read(4)), &quot;| reste :&quot;, web.repr(r.raw:read()))
+retourner</pre></details></section><section><h2>Réponse en flux (Transfer-Encoding: chunked) lue ligne à ligne : iter_lines</h2><small>Requests : sessions, sécurité, flux · EX_FLUX_LIGNES</small><pre>Transfer-Encoding : chunked
+ligne 0 → {&#39;source&#39;: &#39;galerie&#39;}
+ligne 1 → {&#39;source&#39;: &#39;galerie&#39;}
+ligne 2 → {&#39;source&#39;: &#39;galerie&#39;}
+ligne 3 → {&#39;source&#39;: &#39;galerie&#39;}
+4 morceaux de 40 caractères ; le 3e : &quot;y&gt;&lt;p&gt;Où êtes-vous ? À bientôt, cœur d&#39;œu&quot;</pre><details><summary>Code</summary><pre>procedure EX_FLUX_LIGNES
+  &amp;&amp; Réponse en flux (Transfer-Encoding: chunked) lue ligne à ligne : iter_lines
+  locale r = web.get(SERVEUR + &quot;/stream/4&quot;, {stream = vrai, params = {source = &quot;galerie&quot;}})
+  print(&quot;Transfer-Encoding :&quot;, r.headers[&quot;Transfer-Encoding&quot;])
+  pour chaque ligne dans r:iter_lines()
+    locale d = web.loads(ligne)
+    print(&quot;ligne&quot;, d.id, &quot;→&quot;, d.args)
+  suivant
+  &amp;&amp; iter_content avec decode_unicode : des textes plutôt que des octets
+  r = web.get(SERVEUR + &quot;/encoding/utf8&quot;, {stream = vrai})
+  locale morceaux = r:iter_content(40, vrai)
+  print(#morceaux, &quot;morceaux de 40 caractères ; le 3e :&quot;, web.repr(morceaux[3]))
+retourner</pre></details></section><section><h2>Compression gzip / deflate : r.content est décompressé, r.raw garde les octets reçus</h2><small>Requests : sessions, sécurité, flux · EX_COMPRESSION</small><pre>/gzip | Content-Encoding : gzip | Content-Length : 203 | décompressé : 267 octets
+    [&#39;gzipped&#39;, &#39;headers&#39;, &#39;method&#39;, &#39;origin&#39;]
+/deflate | Content-Encoding : deflate | Content-Length : 190 | décompressé : 268 octets
+    [&#39;deflated&#39;, &#39;headers&#39;, &#39;method&#39;, &#39;origin&#39;]
+octets bruts gzip : b&#39;\x1f\x8b\x08&#39; → 267 octets une fois décompressés</pre><details><summary>Code</summary><pre>procedure EX_COMPRESSION
+  &amp;&amp; Compression gzip / deflate : r.content est décompressé, r.raw garde les octets reçus
+  pour chaque chemin dans {&quot;/gzip&quot;, &quot;/deflate&quot;}
+    locale r = web.get(SERVEUR + chemin)
+    print(chemin, &quot;| Content-Encoding :&quot;, r.headers[&quot;Content-Encoding&quot;], &quot;| Content-Length :&quot;, r.headers[&quot;Content-Length&quot;], &quot;| décompressé :&quot;, #r.content, &quot;octets&quot;)
+    print(&quot;   &quot;, web.dict_keys(r:json()))
+  suivant
+  locale r = web.get(SERVEUR + &quot;/gzip&quot;, {stream = vrai})
+  locale brut = r.raw:read()
+  print(&quot;octets bruts gzip :&quot;, web.repr(binaire.extraire(brut, 1, 3)), &quot;→&quot;, #web.gunzip(brut), &quot;octets une fois décompressés&quot;)
+retourner</pre></details></section><section><h2>Encodages : encoding (en-têtes), apparent_encoding (détection), correction manuelle</h2><small>Requests : sessions, sécurité, flux · EX_ENCODAGE</small><pre>Content-Type : text/html → encoding : ISO-8859-1 | détecté : Windows-1252
+texte : Déjà vu à Noël, garçon !
+forcé en utf-8 : D�j� vu � No�l, gar�on !
+depuis les octets : Déjà vu à Noël, garçon ! | original_encoding : iso-8859-1
+utf-8 : utf-8 | Où êtes-vous ? À bientôt, cœur d&#39;œuvre — « déjà » ✓</pre><details><summary>Code</summary><pre>procedure EX_ENCODAGE
+  &amp;&amp; Encodages : encoding (en-têtes), apparent_encoding (détection), correction manuelle
+  locale r = web.get(SERVEUR + &quot;/encoding/latin1&quot;)
+  print(&quot;Content-Type :&quot;, r.headers[&quot;Content-Type&quot;], &quot;→ encoding :&quot;, r.encoding, &quot;| détecté :&quot;, r.apparent_encoding)
+  print(&quot;texte :&quot;, web.BeautifulSoup(r.text, &quot;html.parser&quot;).p.text)
+  r.encoding = &quot;utf-8&quot;
+  print(&quot;forcé en utf-8 :&quot;, web.BeautifulSoup(r.text, &quot;html.parser&quot;).p.text)
+  &amp;&amp; BeautifulSoup lit la balise &lt;meta charset&gt; quand on lui donne les octets
+  locale s = web.BeautifulSoup(r.content, &quot;html.parser&quot;)
+  print(&quot;depuis les octets :&quot;, s.p.text, &quot;| original_encoding :&quot;, s.original_encoding)
+  r = web.get(SERVEUR + &quot;/encoding/utf8&quot;)
+  print(&quot;utf-8 :&quot;, r.encoding, &quot;|&quot;, web.BeautifulSoup(r.text, &quot;html.parser&quot;).p.text)
+retourner</pre></details></section><section><h2>Pagination d&#39;une API par l&#39;en-tête Link (r.links) jusqu&#39;à la dernière page</h2><small>Requests : sessions, sécurité, flux · EX_PAGINATION</small><pre>page 1 / 3 : 5 livres | Link next : True
+page 2 / 3 : 5 livres | Link next : True
+page 3 / 3 : 2 livres | Link next : False
+12 titres : [&#39;Les Jardins de Valmorée&#39;, &#39;Le Phare des Brumes&#39;, &#39;Cuisine des quatre saisons&#39;, &quot;L&#39;Atlas des vents oubliés&quot;, &quot;Mémoires d&#39;un horloger&quot;, &#39;La Géométrie des nuages&#39;, &#39;Petit traité du jardin sec&#39;, &#39;Nuit blanche à Saint-Aubert&#39;, &#39;Le Goût du sel&#39;, &quot;Carnets de l&#39;Altiplano&quot;, &#39;Les Algorithmes de Mme Pli&#39;, &#39;Le Dernier Tramway&#39;]
+X-Total-Count : 12</pre><details><summary>Code</summary><pre>procedure EX_PAGINATION
+  &amp;&amp; Pagination d&#39;une API par l&#39;en-tête Link (r.links) jusqu&#39;à la dernière page
+  locale url_page = SERVEUR + &quot;/api/livres?per_page=5&quot;
+  locale tous = {}
+  tantque url_page &lt;&gt; nul
+    locale r = web.get(url_page)
+    locale page = r:json()
+    print(&quot;page&quot;, page.page, &quot;/&quot;, page.pages, &quot;:&quot;, #page.livres, &quot;livres | Link next :&quot;, r.links[&quot;next&quot;] &lt;&gt; nul)
+    pour chaque l dans page.livres
+      inserer(tous, l.titre)
+    suivant
+    url_page = nul
+    si r.links[&quot;next&quot;] &lt;&gt; nul
+      url_page = r.links[&quot;next&quot;][&quot;url&quot;]
+    finsi
+  fintantque
+  print(#tous, &quot;titres :&quot;, web.list(tous))
+  print(&quot;X-Total-Count :&quot;, web.get(SERVEUR + &quot;/api/livres&quot;).headers[&quot;X-Total-Count&quot;])
+retourner</pre></details></section><section><h2>API REST : créer (201 + Location), lire, modifier, supprimer ; erreurs 404 et 422</h2><small>Requests : sessions, sécurité, flux · EX_API_CRUD</small><pre>créer     : 201 Created | Location : http://127.0.0.1:8765/api/livres/13 | id : 13
+lire      : 200 Le Goût du sel — Margot Delaunay | ETag : &quot;livre-9-v1&quot;
+modifier  : 200 prix = 25
+supprimer : 204 No Content &#39;&#39;
+introuvable : 404 {&#39;erreur&#39;: &#39;livre introuvable&#39;, &#39;id&#39;: 99}
+invalide  : 422 [&#39;le champ « titre » est obligatoire&#39;, &#39;le champ « auteur » est obligatoire&#39;]</pre><details><summary>Code</summary><pre>procedure EX_API_CRUD
+  &amp;&amp; API REST : créer (201 + Location), lire, modifier, supprimer ; erreurs 404 et 422
+  locale s = web.Session_()
+  locale jeton = s:post(SERVEUR + &quot;/api/jeton&quot;, {json = {client_id = &quot;galerie&quot;, client_secret = &quot;s3cr3t&quot;}}):json().access_token
+  s.headers[&quot;Authorization&quot;] = &quot;Bearer &quot; + jeton
+  locale r = s:post(SERVEUR + &quot;/api/livres&quot;, {json = {titre = &quot;Le Jardin d&#39;hiver&quot;, auteur = &quot;Rose Jardinier&quot;, prix = 15.5}})
+  print(&quot;créer     :&quot;, r.status_code, r.reason, &quot;| Location :&quot;, r.headers[&quot;Location&quot;], &quot;| id :&quot;, r:json().id)
+  r = s:get(SERVEUR + &quot;/api/livres/9&quot;)
+  print(&quot;lire      :&quot;, r.status_code, r:json().titre, &quot;—&quot;, r:json().auteur, &quot;| ETag :&quot;, r.headers[&quot;ETag&quot;])
+  r = s:put(SERVEUR + &quot;/api/livres/9&quot;, {json = {prix = 25}})
+  print(&quot;modifier  :&quot;, r.status_code, &quot;prix =&quot;, r:json().prix)
+  r = s:delete(SERVEUR + &quot;/api/livres/9&quot;)
+  print(&quot;supprimer :&quot;, r.status_code, r.reason, web.repr(r.text))
+  r = s:get(SERVEUR + &quot;/api/livres/99&quot;)
+  print(&quot;introuvable :&quot;, r.status_code, r:json())
+  r = s:post(SERVEUR + &quot;/api/livres&quot;, {json = {prix = 3}})
+  print(&quot;invalide  :&quot;, r.status_code, r:json().erreurs)
+retourner</pre></details></section><section><h2>Nouvelles tentatives automatiques : HTTPAdapter + Retry (503 deux fois, puis 200)</h2><small>Requests : sessions, sécurité, flux · EX_RETRY</small><pre>Retry(total=3, connect=None, read=None, redirect=None, status=None)
+après nouvelles tentatives : 200 {&#39;essai&#39;: 3, &#39;ok&#39;: True}
+sans Retry : 503 service momentanément indisponible
+RetryError : HTTPConnectionPool(host=&#39;127.0.0.1&#39;, port=8765): Max retries exceeded with url: /instable/… (Caused by ResponseError(&#39;too many 503 error responses&#39;))</pre><details><summary>Code</summary><pre>procedure EX_RETRY
+  &amp;&amp; Nouvelles tentatives automatiques : HTTPAdapter + Retry (503 deux fois, puis 200)
+  locale s = web.Session_()
+  locale strategie = web.Retry(3, {backoff_factor = 0.1, status_forcelist = {500, 502, 503, 504}})
+  s:mount(&quot;http://&quot;, web.HTTPAdapter({max_retries = strategie}))
+  print(strategie)
+  locale r = s:get(SERVEUR + &quot;/instable/&quot; + CLE_UNIQUE(&quot;retry&quot;))
+  print(&quot;après nouvelles tentatives :&quot;, r.status_code, r:json())
+  &amp;&amp; sans stratégie : la première réponse 503 est rendue telle quelle
+  r = web.get(SERVEUR + &quot;/instable/&quot; + CLE_UNIQUE(&quot;sans&quot;))
+  print(&quot;sans Retry :&quot;, r.status_code, r:json().erreur)
+  &amp;&amp; trop peu de tentatives : RetryError
+  s:mount(&quot;http://&quot;, web.HTTPAdapter({max_retries = web.Retry(1, {status_forcelist = {503}})}))
+  essayer
+    s:get(SERVEUR + &quot;/instable/&quot; + CLE_UNIQUE(&quot;court&quot;))
+  capturer e
+    print(e.type, &quot;:&quot;, web.re_sub(&quot;court-[0-9-]+&quot;, &quot;…&quot;, e.message))
+  finessayer
+retourner
+
+fonction CLE_UNIQUE(prefixe)
+  &amp;&amp; clef unique pour les points d&#39;accès à compteur du serveur de test (/instable, /limite)
+  COMPTEUR_CLES = (COMPTEUR_CLES ou 0) + 1
+retourner prefixe + &quot;-&quot; + entier(horodatage() * 1000) + &quot;-&quot; + COMPTEUR_CLES</pre></details></section><section><h2>Limitation de débit : 429 Too Many Requests, attente de Retry-After puis nouvel essai</h2><small>Requests : sessions, sécurité, flux · EX_LIMITE_DEBIT</small><pre>requête 1 : 200 {&#39;requete&#39;: 1} | restantes : 1
+requête 2 : 200 {&#39;requete&#39;: 2} | restantes : 0
+requête 3 : 429, attendre 1 s
+requête 3 : 200 {&#39;requete&#39;: 4} | restantes : 1
+requête 4 : 200 {&#39;requete&#39;: 5} | restantes : 0</pre><details><summary>Code</summary><pre>procedure EX_LIMITE_DEBIT
+  &amp;&amp; Limitation de débit : 429 Too Many Requests, attente de Retry-After puis nouvel essai
+  locale cle = CLE_UNIQUE(&quot;debit&quot;)
+  pour i = 1 a 4
+    locale r = web.get(SERVEUR + &quot;/limite/&quot; + cle)
+    si r.status_code = 429
+      locale attente = web.int(r.headers[&quot;Retry-After&quot;])
+      print(&quot;requête&quot;, i, &quot;: 429, attendre&quot;, attente, &quot;s&quot;)
+      systeme.attendre(attente)
+      r = web.get(SERVEUR + &quot;/limite/&quot; + cle)
+    finsi
+    print(&quot;requête&quot;, i, &quot;:&quot;, r.status_code, r:json(), &quot;| restantes :&quot;, r.headers[&quot;X-RateLimit-Remaining&quot;])
+  suivant
+retourner
+
+fonction CLE_UNIQUE(prefixe)
+  &amp;&amp; clef unique pour les points d&#39;accès à compteur du serveur de test (/instable, /limite)
+  COMPTEUR_CLES = (COMPTEUR_CLES ou 0) + 1
+retourner prefixe + &quot;-&quot; + entier(horodatage() * 1000) + &quot;-&quot; + COMPTEUR_CLES</pre></details></section><section><h2>Crochets (hooks) : journaliser chaque réponse, lever les erreurs automatiquement</h2><small>Requests : sessions, sécurité, flux · EX_HOOKS</small><pre>crochet →  HTTPError 503 Server Error: Service Unavailable for url: http://127.0.0.1:8765/status/503
+GET /redirect/2 → 302
+GET /redirect/1 → 302
+GET /get → 200
+GET /status/503 → 503</pre><details><summary>Code</summary><pre>procedure EX_HOOKS
+  &amp;&amp; Crochets (hooks) : journaliser chaque réponse, lever les erreurs automatiquement
+  JOURNAL_HTTP = {}
+  locale s = web.Session_()
+  s.hooks = {response = {@JOURNALISER, @VERIFIER_STATUT}}
+  s:get(SERVEUR + &quot;/redirect/2&quot;)
+  essayer
+    s:get(SERVEUR + &quot;/status/503&quot;)
+  capturer e
+    print(&quot;crochet → &quot;, e.type, e.message)
+  finessayer
+  pour chaque ligne dans JOURNAL_HTTP
+    print(ligne)
+  suivant
+retourner
+
+procedure JOURNALISER(r)
+  inserer(JOURNAL_HTTP, r.request.method + &quot; &quot; + r.request.path_url + &quot; → &quot; + r.status_code)
+retourner
+
+procedure VERIFIER_STATUT(r)
+  r:raise_for_status()
+retourner</pre></details></section><section><h2>Tester sans réseau : MockAdapter monté sur un préfixe (à la manière de requests-mock)</h2><small>Requests : sessions, sécurité, flux · EX_MOCK</small><pre>{&#39;id&#39;: 1, &#39;nom&#39;: &#39;Ada&#39;}
+201 mock://api.exemple/utilisateurs/2 | corps envoyé : {&quot;nom&quot;: &quot;Bob&quot;}
+réponses successives : 503 ensoleillé
+dynamique : vous avez demandé mock://api.exemple/echo?x=42
+exception simulée : ConnectTimeout
+NoMockAddress : No mock address: GET mock://api.exemple/inconnu
+appels : 7</pre><details><summary>Code</summary><pre>procedure EX_MOCK
+  &amp;&amp; Tester sans réseau : MockAdapter monté sur un préfixe (à la manière de requests-mock)
+  locale m = web.MockAdapter()
+  m:get(&quot;mock://api.exemple/utilisateurs/1&quot;, {json = {id = 1, nom = &quot;Ada&quot;}})
+  m:post(&quot;mock://api.exemple/utilisateurs&quot;, {status_code = 201, json = {id = 2}, headers = {location = &quot;mock://api.exemple/utilisateurs/2&quot;}})
+  m:get(&quot;mock://api.exemple/meteo&quot;, {{status_code = 503}, {text = &quot;ensoleillé&quot;}})
+  m:get(&quot;mock://api.exemple/panne&quot;, {exc = &quot;ConnectTimeout&quot;})
+  m:get(&quot;mock://api.exemple/echo&quot;, @MOCK_ECHO)
+  locale s = web.Session_()
+  s:mount(&quot;mock://&quot;, m)
+  print(s:get(&quot;mock://api.exemple/utilisateurs/1&quot;):json())
+  locale r = s:post(&quot;mock://api.exemple/utilisateurs&quot;, {json = {nom = &quot;Bob&quot;}})
+  print(r.status_code, r.headers[&quot;Location&quot;], &quot;| corps envoyé :&quot;, m.last_request.body)
+  print(&quot;réponses successives :&quot;, s:get(&quot;mock://api.exemple/meteo&quot;).status_code, s:get(&quot;mock://api.exemple/meteo&quot;).text)
+  print(&quot;dynamique :&quot;, s:get(&quot;mock://api.exemple/echo?x=42&quot;).text)
+  essayer
+    s:get(&quot;mock://api.exemple/panne&quot;)
+  capturer e
+    print(&quot;exception simulée :&quot;, e.type)
+  finessayer
+  essayer
+    s:get(&quot;mock://api.exemple/inconnu&quot;)
+  capturer e
+    print(e.type, &quot;:&quot;, e.message)
+  finessayer
+  print(&quot;appels :&quot;, m.call_count)
+retourner
+
+fonction MOCK_ECHO(requete_)
+  &amp;&amp; réponse calculée à partir de la requête reçue
+retourner {text = &quot;vous avez demandé &quot; + requete_.url, headers = {[&quot;X-Mock&quot;] = &quot;oui&quot;}}</pre></details></section><section><h2>Requêtes conditionnelles : ETag / If-None-Match et Last-Modified → 304 Not Modified</h2><small>Requests : sessions, sécurité, flux · EX_CACHE_CONDITIONNEL</small><pre>1re requête : 200 | ETag : &quot;livre-2-v1&quot; | Last-Modified : Mon, 02 Mar 2026 10:00:00 GMT
+If-None-Match : 304 Not Modified | corps : &#39;&#39;
+If-Modified-Since : 304
+date HTTP : Thu, 01 Jan 1970 00:00:00 GMT → 0</pre><details><summary>Code</summary><pre>procedure EX_CACHE_CONDITIONNEL
+  &amp;&amp; Requêtes conditionnelles : ETag / If-None-Match et Last-Modified → 304 Not Modified
+  locale r = web.get(SERVEUR + &quot;/api/livres/2&quot;)
+  locale etag = r.headers[&quot;ETag&quot;]
+  print(&quot;1re requête :&quot;, r.status_code, &quot;| ETag :&quot;, etag, &quot;| Last-Modified :&quot;, r.headers[&quot;Last-Modified&quot;])
+  r = web.get(SERVEUR + &quot;/etag/livre-2-v1&quot;, {headers = {[&quot;If-None-Match&quot;] = &quot;livre-2-v1&quot;}})
+  print(&quot;If-None-Match :&quot;, r.status_code, r.reason, &quot;| corps :&quot;, web.repr(r.text))
+  r = web.get(SERVEUR + &quot;/cache&quot;, {headers = {[&quot;If-Modified-Since&quot;] = &quot;Mon, 02 Mar 2026 10:00:00 GMT&quot;}})
+  print(&quot;If-Modified-Since :&quot;, r.status_code)
+  print(&quot;date HTTP :&quot;, web.formatdate(0), &quot;→&quot;, web.parsedate(&quot;Thu, 01 Jan 1970 00:00:00 GMT&quot;))
+retourner</pre></details></section><section><h2>Passer par un proxy HTTP : proxies = {http = …} (le serveur de test joue ici le rôle du proxy)</h2><small>Requests : sessions, sécurité, flux · EX_PROXY</small><pre>réponse : 200 | URL demandée au proxy : http://site-fictif.exemple/get?page=1 | Host : site-fictif.exemple
+Proxy-Authorization : Basic YWdlbnQ6c2VjcmV0
+session : {&#39;origin&#39;: &#39;127.0.0.1&#39;}
+ProxyError</pre><details><summary>Code</summary><pre>procedure EX_PROXY
+  &amp;&amp; Passer par un proxy HTTP : proxies = {http = …} (le serveur de test joue ici le rôle du proxy)
+  locale r = web.get(&quot;http://site-fictif.exemple/get&quot;, {params = {page = 1}, proxies = {http = SERVEUR}})
+  print(&quot;réponse :&quot;, r.status_code, &quot;| URL demandée au proxy :&quot;, r:json().url, &quot;| Host :&quot;, r:json().headers[&quot;Host&quot;])
+  &amp;&amp; identifiants du proxy dans son URL → en-tête Proxy-Authorization
+  locale p = web.urlparse(SERVEUR)
+  r = web.get(&quot;http://site-fictif.exemple/headers&quot;, {proxies = {http = &quot;http://agent:secret@&quot; + p.netloc}})
+  print(&quot;Proxy-Authorization :&quot;, r:json().headers[&quot;Proxy-Authorization&quot;])
+  &amp;&amp; une session peut avoir ses proxies par défaut ; HTTPS par proxy (CONNECT) n&#39;est pas pris en charge
+  locale s = web.Session_()
+  s.proxies = {http = SERVEUR, https = SERVEUR}
+  print(&quot;session :&quot;, s:get(&quot;http://autre.exemple/ip&quot;):json())
+  essayer
+    s:get(&quot;https://autre.exemple/ip&quot;)
+  capturer e
+    print(e.type)
+  finessayer
+retourner</pre></details></section><section><h2>Une vraie requête sur Internet (https://httpbin.org) : identique au serveur local, si le réseau le permet</h2><small>Requests : sessions, sécurité, flux · EX_INTERNET</small><pre>pas d&#39;accès à Internet ici : ConnectionError
+(même code, même résultat qu&#39;avec SERVEUR + &#39;/get&#39;)</pre><details><summary>Code</summary><pre>procedure EX_INTERNET
+  &amp;&amp; Une vraie requête sur Internet (https://httpbin.org) : identique au serveur local, si le réseau le permet
+  essayer
+    locale r = web.get(&quot;https://httpbin.org/get&quot;, {params = {source = &quot;weblexis&quot;}, timeout = 5})
+    print(r.status_code, r:json().args, &quot;| TLS :&quot;, commencepar(r.url, &quot;https&quot;))
+  capturer e
+    print(&quot;pas d&#39;accès à Internet ici :&quot;, e.type)
+    print(&quot;(même code, même résultat qu&#39;avec SERVEUR + &quot; + web.repr(&quot;/get&quot;) + &quot;)&quot;)
+  finessayer
+retourner</pre></details></section><section><h2>urlparse / urlsplit : découper une adresse en morceaux</h2><small>URL, JSON et expressions régulières · EX_URL_ANALYSE</small><pre>ParseResult(scheme=&#39;https&#39;, netloc=&#39;lecteur:secret@librairie.exemple:8443&#39;, path=&#39;/livres/2&#39;, params=&#39;v=1&#39;, query=&#39;tri=prix&amp;page=3&#39;, fragment=&#39;avis&#39;)
+scheme : https | hostname : librairie.exemple | port : 8443
+username : lecteur | password : secret
+path : /livres/2 | params : v=1 | query : tri=prix&amp;page=3 | fragment : avis
+geturl : https://lecteur:secret@librairie.exemple:8443/livres/2;v=1?tri=prix&amp;page=3#avis
+remplacer : http://miroir.exemple/livres/2;v=1?tri=prix&amp;page=3
+SplitResult(scheme=&#39;&#39;, netloc=&#39;cdn.exemple&#39;, path=&#39;/a.js&#39;, query=&#39;&#39;, fragment=&#39;&#39;)</pre><details><summary>Code</summary><pre>procedure EX_URL_ANALYSE
+  &amp;&amp; urlparse / urlsplit : découper une adresse en morceaux
+  locale u = web.urlparse(&quot;https://lecteur:secret@librairie.exemple:8443/livres/2;v=1?tri=prix&amp;page=3#avis&quot;)
+  print(u)
+  print(&quot;scheme :&quot;, u.scheme, &quot;| hostname :&quot;, u.hostname, &quot;| port :&quot;, u.port)
+  print(&quot;username :&quot;, u.username, &quot;| password :&quot;, u.password)
+  print(&quot;path :&quot;, u.path, &quot;| params :&quot;, u.params, &quot;| query :&quot;, u.query, &quot;| fragment :&quot;, u.fragment)
+  print(&quot;geturl :&quot;, u:geturl())
+  print(&quot;remplacer :&quot;, web.urlunparse(u:_replace({scheme = &quot;http&quot;, netloc = &quot;miroir.exemple&quot;, fragment = &quot;&quot;})))
+  print(web.urlsplit(&quot;//cdn.exemple/a.js&quot;))
+retourner</pre></details></section><section><h2>urljoin : rendre absolus des liens relatifs (règles RFC 3986)</h2><small>URL, JSON et expressions régulières · EX_URL_JOIN</small><pre>erable.html            → https://carnet.exemple/articles/arbres/erable.html
+../outils/             → https://carnet.exemple/articles/outils/
+/contact               → https://carnet.exemple/contact
+?page=2                → https://carnet.exemple/articles/arbres/tilleul.html?page=2
+#commentaires          → https://carnet.exemple/articles/arbres/tilleul.html?v=2#commentaires
+//cdn.exemple/img.png  → https://cdn.exemple/img.png
+https://autre.exemple/ → https://autre.exemple/
+./photos/../plan.pdf   → https://carnet.exemple/articles/arbres/plan.pdf
+(&#39;https://carnet.exemple/a&#39;, &#39;b&#39;)</pre><details><summary>Code</summary><pre>procedure EX_URL_JOIN
+  &amp;&amp; urljoin : rendre absolus des liens relatifs (règles RFC 3986)
+  locale base_page = &quot;https://carnet.exemple/articles/arbres/tilleul.html?v=2&quot;
+  pour chaque lien dans {&quot;erable.html&quot;, &quot;../outils/&quot;, &quot;/contact&quot;, &quot;?page=2&quot;, &quot;#commentaires&quot;, &quot;//cdn.exemple/img.png&quot;, &quot;https://autre.exemple/&quot;, &quot;./photos/../plan.pdf&quot;}
+    print(web.ljust(lien, 22), &quot;→&quot;, web.urljoin(base_page, lien))
+  suivant
+  print(web.urldefrag(&quot;https://carnet.exemple/a#b&quot;))
+retourner</pre></details></section><section><h2>quote, unquote, urlencode, parse_qs, parse_qsl</h2><small>URL, JSON et expressions régulières · EX_URL_ENCODAGE</small><pre>/dossier/%C3%A9t%C3%A9%202026/plan%20%26%20notes.pdf
+a%2Fb%20c | a+b%26c%3Dd
+café crème | a b+c
+q=th%C3%A9+vert&amp;page=2&amp;actif=True
+tag=a&amp;tag=b | x=1&amp;x=2
+{&#39;tri&#39;: [&#39;prix&#39;], &#39;tag&#39;: [&#39;roman&#39;, &#39;poche&#39;]}
+{&#39;tri&#39;: [&#39;prix&#39;], &#39;tag&#39;: [&#39;roman&#39;, &#39;poche&#39;], &#39;vide&#39;: [&#39;&#39;]}
+[(&#39;tri&#39;, &#39;prix&#39;), (&#39;tag&#39;, &#39;roman&#39;), (&#39;tag&#39;, &#39;poche&#39;)]
+http://exemple.org/un%20chemin/%C3%A9?x=a%20b</pre><details><summary>Code</summary><pre>procedure EX_URL_ENCODAGE
+  &amp;&amp; quote, unquote, urlencode, parse_qs, parse_qsl
+  print(web.quote(&quot;/dossier/été 2026/plan &amp; notes.pdf&quot;))
+  print(web.quote(&quot;a/b c&quot;, &quot;&quot;), &quot;|&quot;, web.quote_plus(&quot;a b&amp;c=d&quot;))
+  print(web.unquote(&quot;caf%C3%A9%20cr%C3%A8me&quot;), &quot;|&quot;, web.unquote_plus(&quot;a+b%2Bc&quot;))
+  print(web.urlencode({q = &quot;thé vert&quot;, page = 2, actif = vrai}))
+  print(web.urlencode({tag = {&quot;a&quot;, &quot;b&quot;}}, {doseq = vrai}), &quot;|&quot;, web.urlencode({{&quot;x&quot;, 1}, {&quot;x&quot;, 2}}))
+  locale qs = &quot;tri=prix&amp;tag=roman&amp;tag=poche&amp;vide=&quot;
+  print(web.parse_qs(qs))
+  print(web.parse_qs(qs, {keep_blank_values = vrai}))
+  print(web.parse_qsl(qs))
+  print(web.requote_uri(&quot;http://exemple.org/un chemin/é?x=a b&quot;))
+retourner</pre></details></section><section><h2>json.dumps / json.loads : indentation, tri des clés, ASCII, None, erreurs</h2><small>URL, JSON et expressions régulières · EX_JSON</small><pre>{&quot;titre&quot;: &quot;Le Go\u00fbt du sel&quot;, &quot;prix&quot;: 27, &quot;tags&quot;: [&quot;recettes&quot;, &quot;sel&quot;], &quot;epuise&quot;: false, &quot;\u00e9dition&quot;: null}
+{&quot;epuise&quot;: false, &quot;prix&quot;: 27, &quot;tags&quot;: [&quot;recettes&quot;, &quot;sel&quot;], &quot;titre&quot;: &quot;Le Goût du sel&quot;, &quot;édition&quot;: null}
+{
+  &quot;a&quot;: [
+    1,
+    2
+  ],
+  &quot;b&quot;: {}
+}
+{&#39;nom&#39;: &#39;Zoé&#39;, &#39;notes&#39;: [12, 15.5, None], &#39;actif&#39;: True, &#39;adresse&#39;: {&#39;ville&#39;: &#39;Villefleurie&#39;}} | type : table
+Zoé 15.5 None Villefleurie | accès par crochets : Villefleurie
+JSONDecodeError : Expecting property name enclosed in double quotes: line 1 column 15 (char 14)</pre><details><summary>Code</summary><pre>procedure EX_JSON
+  &amp;&amp; json.dumps / json.loads : indentation, tri des clés, ASCII, None, erreurs
+  locale livre = {titre = &quot;Le Goût du sel&quot;, prix = 27, tags = {&quot;recettes&quot;, &quot;sel&quot;}, epuise = faux, [&quot;édition&quot;] = NONE}
+  print(web.dumps(livre))
+  print(web.dumps(livre, {ensure_ascii = faux, sort_keys = vrai}))
+  print(web.dumps({a = {1, 2}, b = {}}, {indent = 2}))
+  locale d = web.loads(&#39;{&quot;nom&quot;: &quot;Zoé&quot;, &quot;notes&quot;: [12, 15.5, null], &quot;actif&quot;: true, &quot;adresse&quot;: {&quot;ville&quot;: &quot;Villefleurie&quot;}}&#39;)
+  print(d, &quot;| type :&quot;, type(d))
+  print(d.nom, d.notes[2], d.notes[3], d.adresse.ville, &quot;| accès par crochets :&quot;, d[&quot;adresse&quot;][&quot;ville&quot;])
+  essayer
+    web.loads(&#39;{&quot;nom&quot;: &quot;Zoé&quot;,}&#39;)
+  capturer e
+    print(e.type, &quot;:&quot;, e.message)
+  finessayer
+retourner</pre></details></section><section><h2>Module re : search, match, findall, finditer, sub (avec fonction), split, groupes nommés</h2><small>URL, JSON et expressions régulières · EX_REGEX</small><pre>&lt;re.Match object; span=(12, 32), match=&#39;C-1042 le 2026-01-14&#39;&gt;
+group() : C-1042 le 2026-01-14 | group(1) : 1042 | date : 2026-01-14 | span : (12, 32)
+groupdict : {&#39;date&#39;: &#39;2026-01-14&#39;}
+findall : [&#39;C-1042&#39;, &#39;C-1077&#39;]
+findall (2 groupes) : [(&#39;27&#39;, &#39;00&#39;), (&#39;49&#39;, &#39;00&#39;)]
+  finditer : 27,00 € 33
+  finditer : 49,00 € 65
+sub : Commandes : C-1042 le 14/01 (27,00 €), C-1077 le 03/02 (49,00 €)
+sub + fonction : Commandes : C-1042 le 2026-01-14 (2700 c), C-1077 le 2026-02-03 (4900 c)
+split : [&#39;a&#39;, &#39;b&#39;, &#39;c&#39;, &#39;d&#39;]
+re.compile(&#39;^c-\\d+$&#39;, re.IGNORECASE) True
+escape : 1\+1=2\ \?</pre><details><summary>Code</summary><pre>procedure EX_REGEX
+  &amp;&amp; Module re : search, match, findall, finditer, sub (avec fonction), split, groupes nommés
+  locale texte_ = &quot;Commandes : C-1042 le 2026-01-14 (27,00 €), C-1077 le 2026-02-03 (49,00 €)&quot;
+  locale m = web.re_search(&quot;C-(\\d+) le (?P&lt;date&gt;\\d{4}-\\d{2}-\\d{2})&quot;, texte_)
+  print(m)
+  print(&quot;group() :&quot;, m:group(), &quot;| group(1) :&quot;, m:group(1), &quot;| date :&quot;, m:group(&quot;date&quot;), &quot;| span :&quot;, m:span())
+  print(&quot;groupdict :&quot;, m:groupdict())
+  print(&quot;findall :&quot;, web.re_findall(&quot;C-\\d+&quot;, texte_))
+  print(&quot;findall (2 groupes) :&quot;, web.re_findall(&quot;(\\d+),(\\d+) €&quot;, texte_))
+  pour chaque x dans web.re_finditer(&quot;\\((.*?)\\)&quot;, texte_)
+    print(&quot;  finditer :&quot;, x:group(1), x:start())
+  suivant
+  print(&quot;sub :&quot;, web.re_sub(&quot;\\d{4}-(\\d{2})-(\\d{2})&quot;, &quot;\\2/\\1&quot;, texte_))
+  print(&quot;sub + fonction :&quot;, web.re_sub(&quot;(\\d+),(\\d+) €&quot;, @EN_CENTIMES, texte_))
+  print(&quot;split :&quot;, web.re_split(&quot;\\s*[,:]\\s*&quot;, &quot;a , b:c,d&quot;))
+  locale motif = web.re_compile(&quot;^c-\\d+$&quot;, &quot;i&quot;)
+  print(motif, motif:match(&quot;C-12&quot;) &lt;&gt; nul, motif:fullmatch(&quot;C-12x&quot;))
+  print(&quot;escape :&quot;, web.re_escape(&quot;1+1=2 ?&quot;))
+retourner
+
+fonction EN_CENTIMES(m)
+  &amp;&amp; reçoit l&#39;objet Match : 27,00 € → 2700 c
+retourner web.int(m:group(1) + m:group(2)) + &quot; c&quot;</pre></details></section><section><h2>Premiers pas : analyser un document et accéder aux balises</h2><small>BeautifulSoup : navigation et recherche · EX_SOUPE_DEBUT</small><pre>&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;
+title | L&#39;histoire du Loir | head
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+[&#39;titre&#39;]
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;
+[&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;, &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/lacie&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt;, &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt;]
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt;
+http://exemple.org/elsie
+http://exemple.org/lacie
+http://exemple.org/tillie</pre><details><summary>Code</summary><pre>procedure EX_SOUPE_DEBUT
+  &amp;&amp; Premiers pas : analyser un document et accéder aux balises
+  locale soupe = web.BeautifulSoup(DOC_LOIR(), &quot;html.parser&quot;)
+  print(soupe.title)
+  print(soupe.title.name, &quot;|&quot;, soupe.title.string, &quot;|&quot;, soupe.title.parent.name)
+  print(soupe.p)
+  print(soupe.p[&quot;class&quot;])
+  print(soupe.a)
+  print(soupe:find_all(&quot;a&quot;))
+  print(soupe:find({id = &quot;lien3&quot;}))
+  pour chaque lien dans soupe:find_all(&quot;a&quot;)
+    print(lien:get(&quot;href&quot;))
+  suivant
+retourner
+
+fonction DOC_LOIR()
+  &amp;&amp; le petit conte des trois sœurs (version française du document d&#39;exemple de BeautifulSoup)
+  locale doc = [[&lt;html&gt;&lt;head&gt;&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a href=&quot;http://exemple.org/elsie&quot; class=&quot;soeur&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a href=&quot;http://exemple.org/lacie&quot; class=&quot;soeur&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a href=&quot;http://exemple.org/tillie&quot; class=&quot;soeur&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+]]
+retourner doc</pre></details></section><section><h2>Extraire le texte : get_text, séparateur, strip, .text, .string, stripped_strings</h2><small>BeautifulSoup : navigation et recherche · EX_GET_TEXT</small><pre>&quot;Il était une fois trois petites sœurs ; elles s&#39;appelaient\nElsie,\nLacie et\nTillie ;\net elles vivaient au fond d&#39;un puits.&quot;
+Il était une fois trois petites sœurs ; elles s&#39;appelaient Elsie , Lacie et Tillie ;
+et elles vivaient au fond d&#39;un puits.
+Il était une fois trois petites sœurs ; elles s&#39;appelaient | Elsie | , | Lacie | et | Tillie | ;
+et elles vivaient au fond d&#39;un puits.
+string d&#39;un &lt;a&gt; : Elsie | d&#39;un &lt;p&gt; à plusieurs enfants : None
+[&quot;L&#39;histoire du Loir&quot;, &quot;L&#39;histoire du Loir&quot;, &quot;Il était une fois trois petites sœurs ; elles s&#39;appelaient&quot;, &#39;Elsie&#39;, &#39;,&#39;, &#39;Lacie&#39;, &#39;et&#39;, &#39;Tillie&#39;, &quot;;\net elles vivaient au fond d&#39;un puits.&quot;, &#39;...&#39;]</pre><details><summary>Code</summary><pre>procedure EX_GET_TEXT
+  &amp;&amp; Extraire le texte : get_text, séparateur, strip, .text, .string, stripped_strings
+  locale soupe = web.BeautifulSoup(DOC_LOIR(), &quot;html.parser&quot;)
+  locale p = soupe:find(&quot;p&quot;, &quot;histoire&quot;)
+  print(web.repr(p.text))
+  print(p:get_text(&quot; &quot;, vrai))
+  print(p:get_text({separator = &quot; | &quot;, strip = vrai}))
+  print(&quot;string d&#39;un &lt;a&gt; :&quot;, p.a.string, &quot;| d&#39;un &lt;p&gt; à plusieurs enfants :&quot;, p.string)
+  print(web.list(soupe.stripped_strings))
+retourner
+
+fonction DOC_LOIR()
+  &amp;&amp; le petit conte des trois sœurs (version française du document d&#39;exemple de BeautifulSoup)
+  locale doc = [[&lt;html&gt;&lt;head&gt;&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a href=&quot;http://exemple.org/elsie&quot; class=&quot;soeur&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a href=&quot;http://exemple.org/lacie&quot; class=&quot;soeur&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a href=&quot;http://exemple.org/tillie&quot; class=&quot;soeur&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+]]
+retourner doc</pre></details></section><section><h2>Descendre dans l&#39;arbre : contents, children, descendants, balises par nom</h2><small>BeautifulSoup : navigation et recherche · EX_ENFANTS</small><pre>[&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;] | nombre : 1
+[&quot;L&#39;histoire du Loir&quot;]
+titre par chaînage : L&#39;histoire du Loir
+   NavigableString  &quot;Il était une fois trois petites sœurs ; elles s&#39;appelaient\n&quot;
+   Tag              &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;
+   NavigableString  &#39;,\n&#39;
+   Tag              &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/lacie&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt;
+   NavigableString  &#39; et\n&#39;
+   Tag              &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt;
+   NavigableString  &quot; ;\net elles vivaient au fond d&#39;un puits.&quot;
+27 descendants dans le document, 2 dans le premier &lt;p&gt;</pre><details><summary>Code</summary><pre>procedure EX_ENFANTS
+  &amp;&amp; Descendre dans l&#39;arbre : contents, children, descendants, balises par nom
+  locale soupe = web.BeautifulSoup(DOC_LOIR(), &quot;html.parser&quot;)
+  locale head = soupe.head
+  print(head.contents, &quot;| nombre :&quot;, #head.contents)
+  print(head.contents[1].contents)
+  print(&quot;titre par chaînage :&quot;, soupe.html.head.title.string)
+  locale p = soupe:find(&quot;p&quot;, &quot;histoire&quot;)
+  pour chaque enfant dans p.children
+    print(&quot;  &quot;, web.ljust(web.type_noeud(enfant), 16), web.repr(enfant))
+  suivant
+  print(#soupe.descendants, &quot;descendants dans le document,&quot;, #soupe.p.descendants, &quot;dans le premier &lt;p&gt;&quot;)
+retourner
+
+fonction DOC_LOIR()
+  &amp;&amp; le petit conte des trois sœurs (version française du document d&#39;exemple de BeautifulSoup)
+  locale doc = [[&lt;html&gt;&lt;head&gt;&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a href=&quot;http://exemple.org/elsie&quot; class=&quot;soeur&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a href=&quot;http://exemple.org/lacie&quot; class=&quot;soeur&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a href=&quot;http://exemple.org/tillie&quot; class=&quot;soeur&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+]]
+retourner doc</pre></details></section><section><h2>Remonter et se déplacer latéralement : parent, parents, frères suivants et précédents</h2><small>BeautifulSoup : navigation et recherche · EX_PARENTS_FRERES</small><pre>parent : p [&#39;histoire&#39;]
+ancêtres : [&#39;p&#39;, &#39;body&#39;, &#39;html&#39;, &#39;[document]&#39;]
+frère suivant : &#39; et\n&#39;
+frère suivant du suivant : &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt;
+frère précédent : &#39;,\n&#39;
+frères suivants (balises) : [&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt;]
+élément suivant : &#39;Lacie&#39; → &#39; et\n&#39;
+élément précédent : &#39;,\n&#39;</pre><details><summary>Code</summary><pre>procedure EX_PARENTS_FRERES
+  &amp;&amp; Remonter et se déplacer latéralement : parent, parents, frères suivants et précédents
+  locale soupe = web.BeautifulSoup(DOC_LOIR(), &quot;html.parser&quot;)
+  locale lien = soupe:find(&quot;a&quot;, {id = &quot;lien2&quot;})
+  print(&quot;parent :&quot;, lien.parent.name, lien.parent[&quot;class&quot;])
+  locale noms = {}
+  pour chaque p dans lien.parents
+    inserer(noms, p.name)
+  suivant
+  print(&quot;ancêtres :&quot;, web.list(noms))
+  print(&quot;frère suivant :&quot;, web.repr(lien.next_sibling))
+  print(&quot;frère suivant du suivant :&quot;, lien.next_sibling.next_sibling)
+  print(&quot;frère précédent :&quot;, web.repr(lien.previous_sibling))
+  print(&quot;frères suivants (balises) :&quot;, lien:find_next_siblings(&quot;a&quot;))
+  print(&quot;élément suivant :&quot;, web.repr(lien.next_element), &quot;→&quot;, web.repr(lien.next_element.next_element))
+  print(&quot;élément précédent :&quot;, web.repr(lien.previous_element))
+retourner
+
+fonction DOC_LOIR()
+  &amp;&amp; le petit conte des trois sœurs (version française du document d&#39;exemple de BeautifulSoup)
+  locale doc = [[&lt;html&gt;&lt;head&gt;&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a href=&quot;http://exemple.org/elsie&quot; class=&quot;soeur&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a href=&quot;http://exemple.org/lacie&quot; class=&quot;soeur&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a href=&quot;http://exemple.org/tillie&quot; class=&quot;soeur&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+]]
+retourner doc</pre></details></section><section><h2>find_all : nom, liste de noms, vrai, regex, attributs, class_, string, limit, recursive</h2><small>BeautifulSoup : navigation et recherche · EX_FIND_ALL</small><pre>b                 : [&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;]
+{a, b}            : 4 balises
+regex ^t          : [&#39;title&#39;]
+vrai              : 11 balises
+class_ = titre    : [&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;]
+2e arg = classe   : 2
+attrs href regex  : 2
+id présent        : 3
+string            : [&#39;Elsie&#39;, &#39;Tillie&#39;]
+string regex      : [&quot; ;\net elles vivaient au fond d&#39;un puits.&quot;]
+limit = 2         : [&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;, &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/lacie&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt;]
+non récursif      : [] [&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;]
+appel direct      : 3 | find : &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/lacie&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt;</pre><details><summary>Code</summary><pre>procedure EX_FIND_ALL
+  &amp;&amp; find_all : nom, liste de noms, vrai, regex, attributs, class_, string, limit, recursive
+  locale soupe = web.BeautifulSoup(DOC_LOIR(), &quot;html.parser&quot;)
+  print(&quot;b                 :&quot;, soupe:find_all(&quot;b&quot;))
+  print(&quot;{a, b}            :&quot;, #soupe:find_all({&quot;a&quot;, &quot;b&quot;}), &quot;balises&quot;)
+  print(&quot;regex ^t          :&quot;, web.list_noms(soupe:find_all(web.re_compile(&quot;^t&quot;))))
+  print(&quot;vrai              :&quot;, #soupe:find_all(vrai), &quot;balises&quot;)
+  print(&quot;class_ = titre    :&quot;, soupe:find_all({class_ = &quot;titre&quot;}))
+  print(&quot;2e arg = classe   :&quot;, #soupe:find_all(&quot;p&quot;, &quot;histoire&quot;))
+  print(&quot;attrs href regex  :&quot;, #soupe:find_all({href = web.re_compile(&quot;lacie|tillie&quot;)}))
+  print(&quot;id présent        :&quot;, #soupe:find_all({id = vrai}))
+  print(&quot;string            :&quot;, soupe:find_all({string = {&quot;Elsie&quot;, &quot;Tillie&quot;}}))
+  print(&quot;string regex      :&quot;, soupe:find_all({string = web.re_compile(&quot;puits&quot;)}))
+  print(&quot;limit = 2         :&quot;, soupe:find_all(&quot;a&quot;, {limit = 2}))
+  print(&quot;non récursif      :&quot;, soupe.html:find_all(&quot;title&quot;, {recursive = faux}), soupe.html.head:find_all(&quot;title&quot;, {recursive = faux}))
+  print(&quot;appel direct      :&quot;, #soupe(&quot;a&quot;), &quot;| find :&quot;, soupe:find(&quot;a&quot;, {string = &quot;Lacie&quot;}))
+retourner
+
+fonction DOC_LOIR()
+  &amp;&amp; le petit conte des trois sœurs (version française du document d&#39;exemple de BeautifulSoup)
+  locale doc = [[&lt;html&gt;&lt;head&gt;&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a href=&quot;http://exemple.org/elsie&quot; class=&quot;soeur&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a href=&quot;http://exemple.org/lacie&quot; class=&quot;soeur&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a href=&quot;http://exemple.org/tillie&quot; class=&quot;soeur&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+]]
+retourner doc</pre></details></section><section><h2>Filtres personnalisés : une procédure qui reçoit la balise (ou la valeur de l&#39;attribut)</h2><small>BeautifulSoup : navigation et recherche · EX_FIND_FONCTION</small><pre>class sans id : [&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;, &lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/lacie&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;, &lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;]
+href hors lacie : [&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;, &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt;]
+texte entouré de chaînes : [&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;, &lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/lacie&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;, &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/elsie&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;, &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/lacie&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt;, &lt;a class=&quot;soeur&quot; href=&quot;http://exemple.org/tillie&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt;, &lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;]</pre><details><summary>Code</summary><pre>procedure EX_FIND_FONCTION
+  &amp;&amp; Filtres personnalisés : une procédure qui reçoit la balise (ou la valeur de l&#39;attribut)
+  locale soupe = web.BeautifulSoup(DOC_LOIR(), &quot;html.parser&quot;)
+  print(&quot;class sans id :&quot;, soupe:find_all(@CLASSE_SANS_ID))
+  print(&quot;href hors lacie :&quot;, soupe:find_all({href = @PAS_LACIE}))
+  print(&quot;texte entouré de chaînes :&quot;, soupe:find_all(@ENTRE_CHAINES))
+retourner
+
+fonction CLASSE_SANS_ID(tag)
+retourner tag:has_attr(&quot;class&quot;) et non tag:has_attr(&quot;id&quot;)
+
+fonction PAS_LACIE(href)
+retourner href &lt;&gt; NONE et non contient(href, &quot;lacie&quot;)
+
+fonction ENTRE_CHAINES(tag)
+  &amp;&amp; balises dont les deux voisins sont des chaînes
+retourner web.type_noeud(tag.previous_sibling) = &quot;NavigableString&quot; et web.type_noeud(tag.next_sibling) = &quot;NavigableString&quot;
+
+fonction DOC_LOIR()
+  &amp;&amp; le petit conte des trois sœurs (version française du document d&#39;exemple de BeautifulSoup)
+  locale doc = [[&lt;html&gt;&lt;head&gt;&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a href=&quot;http://exemple.org/elsie&quot; class=&quot;soeur&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a href=&quot;http://exemple.org/lacie&quot; class=&quot;soeur&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a href=&quot;http://exemple.org/tillie&quot; class=&quot;soeur&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+]]
+retourner doc</pre></details></section><section><h2>find_parent(s), find_next_sibling(s), find_previous_sibling(s), find_all_next, find_previous</h2><small>BeautifulSoup : navigation et recherche · EX_FIND_AUTRES</small><pre>&#39;Elsie&#39; → parent &lt;a&gt; : lien1 | parent &lt;p&gt; : [&#39;histoire&#39;]
+frère suivant &lt;a&gt; : lien2 | tous : 2
+frère précédent &lt;a&gt; du 3e : lien2
+tous les &lt;p&gt; après le titre : 2
+chaînes suivantes : [&#39;Tillie&#39;, &quot; ;\net elles vivaient au fond d&#39;un puits.&quot;]
+&lt;p&gt; précédent du dernier lien : [&#39;histoire&#39;]
+tous les éléments précédents : 10</pre><details><summary>Code</summary><pre>procedure EX_FIND_AUTRES
+  &amp;&amp; find_parent(s), find_next_sibling(s), find_previous_sibling(s), find_all_next, find_previous
+  locale soupe = web.BeautifulSoup(DOC_LOIR(), &quot;html.parser&quot;)
+  locale elsie = soupe:find({string = &quot;Elsie&quot;})
+  print(web.repr(elsie), &quot;→ parent &lt;a&gt; :&quot;, elsie:find_parent(&quot;a&quot;)[&quot;id&quot;], &quot;| parent &lt;p&gt; :&quot;, elsie:find_parent(&quot;p&quot;)[&quot;class&quot;])
+  locale lien1 = soupe:find(&quot;a&quot;, {id = &quot;lien1&quot;})
+  print(&quot;frère suivant &lt;a&gt; :&quot;, lien1:find_next_sibling(&quot;a&quot;)[&quot;id&quot;], &quot;| tous :&quot;, #lien1:find_next_siblings(&quot;a&quot;))
+  print(&quot;frère précédent &lt;a&gt; du 3e :&quot;, soupe:find({id = &quot;lien3&quot;}):find_previous_sibling(&quot;a&quot;)[&quot;id&quot;])
+  print(&quot;tous les &lt;p&gt; après le titre :&quot;, #soupe.b:find_all_next(&quot;p&quot;))
+  print(&quot;chaînes suivantes :&quot;, soupe:find({id = &quot;lien3&quot;}):find_all_next({string = vrai}, {limit = 2}))
+  print(&quot;&lt;p&gt; précédent du dernier lien :&quot;, soupe:find({id = &quot;lien3&quot;}):find_previous(&quot;p&quot;)[&quot;class&quot;])
+  print(&quot;tous les éléments précédents :&quot;, #soupe:find({id = &quot;lien3&quot;}):find_all_previous())
+retourner
+
+fonction DOC_LOIR()
+  &amp;&amp; le petit conte des trois sœurs (version française du document d&#39;exemple de BeautifulSoup)
+  locale doc = [[&lt;html&gt;&lt;head&gt;&lt;title&gt;L&#39;histoire du Loir&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;titre&quot;&gt;&lt;b&gt;L&#39;histoire du Loir&lt;/b&gt;&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;Il était une fois trois petites sœurs ; elles s&#39;appelaient
+&lt;a href=&quot;http://exemple.org/elsie&quot; class=&quot;soeur&quot; id=&quot;lien1&quot;&gt;Elsie&lt;/a&gt;,
+&lt;a href=&quot;http://exemple.org/lacie&quot; class=&quot;soeur&quot; id=&quot;lien2&quot;&gt;Lacie&lt;/a&gt; et
+&lt;a href=&quot;http://exemple.org/tillie&quot; class=&quot;soeur&quot; id=&quot;lien3&quot;&gt;Tillie&lt;/a&gt; ;
+et elles vivaient au fond d&#39;un puits.&lt;/p&gt;
+
+&lt;p class=&quot;histoire&quot;&gt;...&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+]]
+retourner doc</pre></details></section><section><h2>Attributs : attrs, [&quot;…&quot;], get, valeurs multiples (class), has_attr, modification</h2><small>BeautifulSoup : navigation et recherche · EX_ATTRIBUTS</small><pre>{&#39;href&#39;: &#39;/x&#39;, &#39;class&#39;: [&#39;btn&#39;, &#39;btn-primaire&#39;], &#39;rel&#39;: [&#39;next&#39;, &#39;nofollow&#39;], &#39;data-id&#39;: &#39;7&#39;, &#39;title&#39;: &#39;Dire &quot;oui&quot;&#39;}
+class : [&#39;btn&#39;, &#39;btn-primaire&#39;] | rel : [&#39;next&#39;, &#39;nofollow&#39;] | data-id : 7 | title : Dire &quot;oui&quot;
+get absent : None | get avec défaut : _self
+has_attr : True False | get_attribute_list : [&#39;/x&#39;]
+&lt;a class=&quot;btn actif&quot; href=&quot;/x&quot; rel=&quot;next nofollow&quot; target=&quot;_blank&quot; title=&#39;Dire &quot;oui&quot;&#39;&gt;Suivant&lt;/a&gt;
+en XML, class reste un texte : &#39;a b&#39;</pre><details><summary>Code</summary><pre>procedure EX_ATTRIBUTS
+  &amp;&amp; Attributs : attrs, [&quot;…&quot;], get, valeurs multiples (class), has_attr, modification
+  locale soupe = web.BeautifulSoup([[&lt;a href=&quot;/x&quot; class=&quot;btn  btn-primaire&quot; rel=&quot;next nofollow&quot; data-id=&quot;7&quot; title=&#39;Dire &quot;oui&quot;&#39;&gt;Suivant&lt;/a&gt;]], &quot;html.parser&quot;)
+  locale a = soupe.a
+  print(a.attrs)
+  print(&quot;class :&quot;, a[&quot;class&quot;], &quot;| rel :&quot;, a[&quot;rel&quot;], &quot;| data-id :&quot;, a[&quot;data-id&quot;], &quot;| title :&quot;, a[&quot;title&quot;])
+  print(&quot;get absent :&quot;, a:get(&quot;target&quot;), &quot;| get avec défaut :&quot;, a:get(&quot;target&quot;, &quot;_self&quot;))
+  print(&quot;has_attr :&quot;, a:has_attr(&quot;href&quot;), a:has_attr(&quot;target&quot;), &quot;| get_attribute_list :&quot;, a:get_attribute_list(&quot;href&quot;))
+  a[&quot;target&quot;] = &quot;_blank&quot;
+  a[&quot;class&quot;] = {&quot;btn&quot;, &quot;actif&quot;}
+  a[&quot;data-id&quot;] = nul
+  print(a)
+  locale p = web.BeautifulSoup(&#39;&lt;p class=&quot;a b&quot; id=&quot;x&quot;&gt;t&lt;/p&gt;&#39;, &quot;xml&quot;).p
+  print(&quot;en XML, class reste un texte :&quot;, web.repr(p[&quot;class&quot;]))
+retourner</pre></details></section><section><h2>Types de chaînes : NavigableString, Comment, CData, Doctype, entités HTML</h2><small>BeautifulSoup : navigation et recherche · EX_CHAINES_SPECIALES</small><pre>Doctype          &#39;html&#39;
+Tag              &lt;p&gt;Prix : 5€ &amp;amp; plus&lt;!-- remise ? --&gt;&lt;![CDATA[x &lt; y]]&gt;été ©&lt;/p&gt;
+NavigableString  &#39;Prix\xa0: 5€ &amp; plus&#39;
+Comment          &#39; remise ? &#39;
+CData            &#39;x &lt; y&#39;
+NavigableString  &#39;été ©&#39;
+&lt;!DOCTYPE html&gt;
+&lt;p&gt;Prix : 5€ &amp;amp; plus&lt;!-- remise ? --&gt;&lt;![CDATA[x &lt; y]]&gt;été ©&lt;/p&gt;
+commentaire : &#39; remise ? &#39; | texte : remise ?
+ ajouté </pre><details><summary>Code</summary><pre>procedure EX_CHAINES_SPECIALES
+  &amp;&amp; Types de chaînes : NavigableString, Comment, CData, Doctype, entités HTML
+  locale soupe = web.BeautifulSoup(&quot;&lt;!DOCTYPE html&gt;&lt;p&gt;Prix&amp;nbsp;: 5&amp;euro; &amp;amp; plus&lt;!-- remise ? --&gt;&lt;![CDATA[x &lt; y]]&gt;&amp;#233;t&amp;#xE9; &amp;copy;&lt;/p&gt;&quot;, &quot;html.parser&quot;)
+  pour chaque x dans soupe.descendants
+    print(web.ljust(web.type_noeud(x), 16), web.repr(x))
+  suivant
+  print(soupe)
+  locale c = soupe.p:find({string = @EST_COMMENTAIRE})
+  print(&quot;commentaire :&quot;, web.repr(c), &quot;| texte :&quot;, c:strip())
+  soupe.p:append(web.Comment(&quot; ajouté &quot;))
+  print(soupe.p.contents[#soupe.p.contents])
+retourner
+
+fonction EST_COMMENTAIRE(s)
+retourner web.type_noeud(s) = &quot;Comment&quot;</pre></details></section><section><h2>select / select_one : balise, .classe, #id, descendant, enfant, attribut</h2><small>BeautifulSoup : CSS, modification, sorties · EX_CSS_BASES</small><pre>title          : [&lt;title&gt;Planter un tilleul — Carnet du jardin&lt;/title&gt;]
+#principal h2  : [&lt;h2&gt;Calendrier&lt;/h2&gt;, &lt;h2&gt;Conseils&lt;/h2&gt;]
+li.important   : [&#39;Creuser un trou deux fois plus large que la motte.&#39;, &#39;Tailler en hiver, hors gel.&#39;]
+.important.rappel : Tailler en hiver, hors gel.
+nav &gt; a        : 3 liens directs
+a[href^=http]  : [&lt;a href=&quot;https://autre.exemple/partenaire&quot;&gt;Partenaire&lt;/a&gt;]
+meta[property] : [&#39;og:title&#39;, &#39;og:image&#39;]
+table td       : [&#39;Novembre&#39;, &#39;Plantation&#39;, &#39;3&#39;, &#39;Mars&#39;, &#39;Paillage&#39;, &#39;1,5&#39;, &#39;Juillet&#39;, &#39;Arrosage&#39;, &#39;0,5&#39;]
+select_one absent : None
+h1, h2         : [&#39;Planter un tilleul&#39;, &#39;Calendrier&#39;, &#39;Conseils&#39;]</pre><details><summary>Code</summary><pre>procedure EX_CSS_BASES
+  &amp;&amp; select / select_one : balise, .classe, #id, descendant, enfant, attribut
+  locale soupe = web.BeautifulSoup(DOC_ARTICLE(), &quot;html.parser&quot;)
+  print(&quot;title          :&quot;, soupe:select(&quot;title&quot;))
+  print(&quot;#principal h2  :&quot;, soupe:select(&quot;#principal h2&quot;))
+  print(&quot;li.important   :&quot;, LIST_TEXTES(soupe:select(&quot;li.important&quot;)))
+  print(&quot;.important.rappel :&quot;, soupe:select_one(&quot;.important.rappel&quot;).text)
+  print(&quot;nav &gt; a        :&quot;, #soupe:select(&quot;nav &gt; a&quot;), &quot;liens directs&quot;)
+  print(&quot;a[href^=http]  :&quot;, soupe:select(&quot;a[href^=http]&quot;))
+  print(&quot;meta[property] :&quot;, LIST_ATTR(soupe:select(&quot;meta[property]&quot;), &quot;property&quot;))
+  print(&quot;table td       :&quot;, LIST_TEXTES(soupe:select(&quot;table.calendrier td&quot;)))
+  print(&quot;select_one absent :&quot;, soupe:select_one(&quot;aside&quot;))
+  print(&quot;h1, h2         :&quot;, LIST_TEXTES(soupe:select(&quot;h1, h2&quot;)))
+retourner
+
+fonction DOC_ARTICLE()
+  &amp;&amp; un article de blog fictif : métadonnées, menu, script, style, commentaire, tableau
+  locale doc = [[&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Planter un tilleul &amp;mdash; Carnet du jardin&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Choisir, planter et tailler un tilleul au jardin.&quot;&gt;
+  &lt;meta name=&quot;author&quot; content=&quot;Rose Jardinier&quot;&gt;
+  &lt;meta property=&quot;og:title&quot; content=&quot;Planter un tilleul&quot;&gt;
+  &lt;meta property=&quot;og:image&quot; content=&quot;/images/tilleul.jpg&quot;&gt;
+  &lt;link rel=&quot;canonical&quot; href=&quot;https://carnet.exemple/articles/tilleul&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/site.css&quot;&gt;
+  &lt;style&gt;body { font-family: serif; }&lt;/style&gt;
+  &lt;script&gt;var statistiques = {&quot;pages&quot;: 3};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav class=&quot;menu&quot;&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; | &lt;a href=&quot;/articles/&quot;&gt;Articles&lt;/a&gt; | &lt;a href=&quot;https://autre.exemple/partenaire&quot;&gt;Partenaire&lt;/a&gt;&lt;/nav&gt;
+  &lt;article id=&quot;principal&quot; data-categorie=&quot;arbres&quot;&gt;
+    &lt;h1&gt;Planter un tilleul&lt;/h1&gt;
+    &lt;p class=&quot;chapo&quot;&gt;Le tilleul aime les sols &lt;em&gt;profonds&lt;/em&gt; et &lt;strong&gt;frais&lt;/strong&gt;.&lt;/p&gt;
+    &lt;!-- TODO : ajouter des photos --&gt;
+    &lt;h2&gt;Calendrier&lt;/h2&gt;
+    &lt;table class=&quot;calendrier&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Mois&lt;/th&gt;&lt;th&gt;Travaux&lt;/th&gt;&lt;th&gt;Durée (h)&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Novembre&lt;/td&gt;&lt;td&gt;Plantation&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Mars&lt;/td&gt;&lt;td&gt;Paillage&lt;/td&gt;&lt;td&gt;1,5&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Juillet&lt;/td&gt;&lt;td&gt;Arrosage&lt;/td&gt;&lt;td&gt;0,5&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;h2&gt;Conseils&lt;/h2&gt;
+    &lt;ul class=&quot;conseils&quot;&gt;
+      &lt;li class=&quot;important&quot;&gt;Creuser un trou deux fois plus large que la motte.&lt;/li&gt;
+      &lt;li&gt;Arroser abondamment&amp;nbsp;la première année.&lt;/li&gt;
+      &lt;li class=&quot;important rappel&quot;&gt;Tailler en hiver, hors gel.&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p&gt;Voir aussi &lt;a href=&quot;/articles/erable&quot;&gt;l&#39;érable&lt;/a&gt; et &lt;a href=&quot;../articles/chene#taille&quot;&gt;le chêne&lt;/a&gt;.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;footer&gt;&lt;p&gt;&amp;copy; 2026 Carnet du jardin (site fictif)&lt;/p&gt;&lt;/footer&gt;
+  &lt;script src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+]]
+retourner doc
+
+fonction LIST_TEXTES(l)
+  &amp;&amp; textes (nettoyés) d&#39;une liste de balises
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x:get_text(&quot; &quot;, vrai))
+  suivant
+retourner r
+
+fonction LIST_ATTR(l, nom)
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x[nom])
+  suivant
+retourner r</pre></details></section><section><h2>Pseudo-classes et combinateurs : :nth-child, :not, :has, :is, + et ~, :-soup-contains, attributs</h2><small>BeautifulSoup : CSS, modification, sorties · EX_CSS_AVANCE</small><pre>tr:nth-child(odd) td:first-child : [&#39;Mars&#39;]
+tr:nth-of-type(n+3) : 2 lignes
+li:not(.important) : [&#39;Arroser abondamment\xa0la première année.&#39;]
+li:last-child   : [&#39;important&#39;, &#39;rappel&#39;]
+h2 + table      : [&#39;calendrier&#39;]
+h2 ~ ul         : [&#39;conseils&#39;]
+p:has(&gt; em)     : [&#39;Le tilleul aime les sols profonds et frais .&#39;]
+:is(h1, h2)     : 3
+:-soup-contains : [&#39;Tailler en hiver, hors gel.&#39;]
+[class~=rappel] : 1 | [lang|=fr] : html
+[href$=erable]  : l&#39;érable | [href*=chene] : ../articles/chene#taille
+[data-categorie=ARBRES i] : 1
+:root           : html | :empty : 0
+css.match / closest : True principal
+SelectorSyntaxError</pre><details><summary>Code</summary><pre>procedure EX_CSS_AVANCE
+  &amp;&amp; Pseudo-classes et combinateurs : :nth-child, :not, :has, :is, + et ~, :-soup-contains, attributs
+  locale soupe = web.BeautifulSoup(DOC_ARTICLE(), &quot;html.parser&quot;)
+  print(&quot;tr:nth-child(odd) td:first-child :&quot;, LIST_TEXTES(soupe:select(&quot;tr:nth-child(odd) td:first-child&quot;)))
+  print(&quot;tr:nth-of-type(n+3) :&quot;, #soupe:select(&quot;tr:nth-of-type(n+3)&quot;), &quot;lignes&quot;)
+  print(&quot;li:not(.important) :&quot;, LIST_TEXTES(soupe:select(&quot;li:not(.important)&quot;)))
+  print(&quot;li:last-child   :&quot;, soupe:select_one(&quot;ul.conseils li:last-child&quot;)[&quot;class&quot;])
+  print(&quot;h2 + table      :&quot;, soupe:select_one(&quot;h2 + table&quot;)[&quot;class&quot;])
+  print(&quot;h2 ~ ul         :&quot;, soupe:select_one(&quot;h2 ~ ul&quot;)[&quot;class&quot;])
+  print(&quot;p:has(&gt; em)     :&quot;, LIST_TEXTES(soupe:select(&quot;p:has(&gt; em)&quot;)))
+  print(&quot;:is(h1, h2)     :&quot;, #soupe:select(&quot;article :is(h1, h2)&quot;))
+  print(&quot;:-soup-contains :&quot;, LIST_TEXTES(soupe:select(&quot;li:-soup-contains(&#39;hiver&#39;)&quot;)))
+  print(&quot;[class~=rappel] :&quot;, #soupe:select(&quot;[class~=rappel]&quot;), &quot;| [lang|=fr] :&quot;, soupe:select_one(&quot;[lang|=fr]&quot;).name)
+  print(&quot;[href$=erable]  :&quot;, soupe:select_one(&quot;a[href$=erable]&quot;).text, &quot;| [href*=chene] :&quot;, soupe:select_one(&quot;[href*=chene]&quot;)[&quot;href&quot;])
+  print(&quot;[data-categorie=ARBRES i] :&quot;, #soupe:select(&quot;[data-categorie=ARBRES i]&quot;))
+  print(&quot;:root           :&quot;, soupe:select_one(&quot;:root&quot;).name, &quot;| :empty :&quot;, #soupe:select(&quot;td:empty&quot;))
+  locale li = soupe:select_one(&quot;li.rappel&quot;)
+  print(&quot;css.match / closest :&quot;, li.css:match(&quot;ul &gt; li&quot;), li.css:closest(&quot;article&quot;)[&quot;id&quot;])
+  essayer
+    soupe:select(&quot;li::before&quot;)
+  capturer e
+    print(e.type)
+  finessayer
+retourner
+
+fonction DOC_ARTICLE()
+  &amp;&amp; un article de blog fictif : métadonnées, menu, script, style, commentaire, tableau
+  locale doc = [[&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Planter un tilleul &amp;mdash; Carnet du jardin&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Choisir, planter et tailler un tilleul au jardin.&quot;&gt;
+  &lt;meta name=&quot;author&quot; content=&quot;Rose Jardinier&quot;&gt;
+  &lt;meta property=&quot;og:title&quot; content=&quot;Planter un tilleul&quot;&gt;
+  &lt;meta property=&quot;og:image&quot; content=&quot;/images/tilleul.jpg&quot;&gt;
+  &lt;link rel=&quot;canonical&quot; href=&quot;https://carnet.exemple/articles/tilleul&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/site.css&quot;&gt;
+  &lt;style&gt;body { font-family: serif; }&lt;/style&gt;
+  &lt;script&gt;var statistiques = {&quot;pages&quot;: 3};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav class=&quot;menu&quot;&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; | &lt;a href=&quot;/articles/&quot;&gt;Articles&lt;/a&gt; | &lt;a href=&quot;https://autre.exemple/partenaire&quot;&gt;Partenaire&lt;/a&gt;&lt;/nav&gt;
+  &lt;article id=&quot;principal&quot; data-categorie=&quot;arbres&quot;&gt;
+    &lt;h1&gt;Planter un tilleul&lt;/h1&gt;
+    &lt;p class=&quot;chapo&quot;&gt;Le tilleul aime les sols &lt;em&gt;profonds&lt;/em&gt; et &lt;strong&gt;frais&lt;/strong&gt;.&lt;/p&gt;
+    &lt;!-- TODO : ajouter des photos --&gt;
+    &lt;h2&gt;Calendrier&lt;/h2&gt;
+    &lt;table class=&quot;calendrier&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Mois&lt;/th&gt;&lt;th&gt;Travaux&lt;/th&gt;&lt;th&gt;Durée (h)&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Novembre&lt;/td&gt;&lt;td&gt;Plantation&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Mars&lt;/td&gt;&lt;td&gt;Paillage&lt;/td&gt;&lt;td&gt;1,5&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Juillet&lt;/td&gt;&lt;td&gt;Arrosage&lt;/td&gt;&lt;td&gt;0,5&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;h2&gt;Conseils&lt;/h2&gt;
+    &lt;ul class=&quot;conseils&quot;&gt;
+      &lt;li class=&quot;important&quot;&gt;Creuser un trou deux fois plus large que la motte.&lt;/li&gt;
+      &lt;li&gt;Arroser abondamment&amp;nbsp;la première année.&lt;/li&gt;
+      &lt;li class=&quot;important rappel&quot;&gt;Tailler en hiver, hors gel.&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p&gt;Voir aussi &lt;a href=&quot;/articles/erable&quot;&gt;l&#39;érable&lt;/a&gt; et &lt;a href=&quot;../articles/chene#taille&quot;&gt;le chêne&lt;/a&gt;.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;footer&gt;&lt;p&gt;&amp;copy; 2026 Carnet du jardin (site fictif)&lt;/p&gt;&lt;/footer&gt;
+  &lt;script src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+]]
+retourner doc
+
+fonction LIST_TEXTES(l)
+  &amp;&amp; textes (nettoyés) d&#39;une liste de balises
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x:get_text(&quot; &quot;, vrai))
+  suivant
+retourner r</pre></details></section><section><h2>Modifier l&#39;arbre : renommer, attributs, texte, new_tag, append, insert, insert_before/after</h2><small>BeautifulSoup : CSS, modification, sorties · EX_MODIFIER</small><pre>&lt;ol class=&quot;liste&quot; id=&quot;courses&quot;&gt;&lt;li&gt;farine&lt;/li&gt;&lt;li&gt;levure&lt;/li&gt;&lt;li&gt;pain de campagne&lt;/li&gt;&lt;li&gt;gros sel&lt;/li&gt;&lt;!-- à ne pas oublier --&gt;&lt;li class=&quot;urgent&quot;&gt;thé&lt;/li&gt;&lt;/ol&gt;
+index de « thé » : 5 | enfants : 6
+&lt;a href=&quot;https://exemple.org&quot;&gt;
+ recettes
+&lt;/a&gt;
+&lt;ol class=&quot;liste&quot; id=&quot;courses&quot;&gt;
+ &lt;li&gt;
+  farine
+ &lt;/li&gt;
+ &lt;li&gt;
+  levure
+ &lt;/li&gt;
+ &lt;li&gt;
+  pain de campagne
+ &lt;/li&gt;
+ &lt;li&gt;
+  gros sel
+ &lt;/li&gt;
+ &lt;!-- à ne pas oublier --&gt;
+ &lt;li class=&quot;urgent&quot;&gt;
+  thé
+ &lt;/li&gt;
+&lt;/ol&gt;</pre><details><summary>Code</summary><pre>procedure EX_MODIFIER
+  &amp;&amp; Modifier l&#39;arbre : renommer, attributs, texte, new_tag, append, insert, insert_before/after
+  locale soupe = web.BeautifulSoup(&quot;&lt;ul id=&#39;courses&#39;&gt;&lt;li&gt;pain&lt;/li&gt;&lt;li&gt;sel&lt;/li&gt;&lt;/ul&gt;&quot;, &quot;html.parser&quot;)
+  locale ul = soupe.ul
+  ul.name = &quot;ol&quot;
+  ul[&quot;class&quot;] = &quot;liste&quot;
+  ul.li.string = &quot;pain de campagne&quot;
+  locale nouveau = soupe:new_tag(&quot;li&quot;, {class_ = &quot;urgent&quot;, string = &quot;thé&quot;})
+  ul:append(nouveau)
+  ul:insert(0, soupe:new_tag(&quot;li&quot;, {string = &quot;farine&quot;}))
+  ul.li:insert_after(soupe:new_tag(&quot;li&quot;, {string = &quot;levure&quot;}))
+  nouveau:insert_before(web.Comment(&quot; à ne pas oublier &quot;))
+  ul:find({string = &quot;sel&quot;}):replace_with(&quot;gros sel&quot;)
+  print(soupe)
+  print(&quot;index de « thé » :&quot;, ul:index(nouveau), &quot;| enfants :&quot;, #ul.contents)
+  locale lien = soupe:new_tag(&quot;a&quot;, {href = &quot;https://exemple.org&quot;})
+  lien.string = &quot;recettes&quot;
+  soupe.ol:insert_before(lien)
+  print(soupe:prettify())
+retourner</pre></details></section><section><h2>Retirer et restructurer : extract, decompose, replace_with, wrap, unwrap, clear, smooth</h2><small>BeautifulSoup : CSS, modification, sorties · EX_SUPPRIMER</small><pre>extrait : &lt;script&gt;pub()&lt;/script&gt; | reste : &lt;div&gt;&lt;p&gt;Un &lt;b&gt;très&lt;/b&gt; &lt;i&gt;beau&lt;/i&gt; jour&lt;/p&gt;&lt;p class=&quot;pub&quot;&gt;Publicité&lt;/p&gt;&lt;/div&gt;
+après decompose : &lt;div&gt;&lt;p&gt;Un &lt;b&gt;très&lt;/b&gt; &lt;i&gt;beau&lt;/i&gt; jour&lt;/p&gt;&lt;/div&gt;
+après unwrap : &lt;p&gt;Un très &lt;i&gt;beau&lt;/i&gt; jour&lt;/p&gt; | chaînes : [&#39;Un &#39;, &#39;très&#39;, &#39; &#39;, &lt;i&gt;beau&lt;/i&gt;, &#39; jour&#39;]
+après smooth : [&#39;Un très &#39;, &lt;i&gt;beau&lt;/i&gt;, &#39; jour&#39;]
+après wrap : &lt;p&gt;Un très &lt;mark&gt;&lt;i&gt;beau&lt;/i&gt;&lt;/mark&gt; jour&lt;/p&gt;
+après replace_with : &lt;div&gt;&lt;p&gt;Un très &lt;br/&gt; jour&lt;/p&gt;&lt;/div&gt;
+après clear : &lt;div&gt;&lt;p&gt;&lt;/p&gt;&lt;/div&gt; | décomposé : False</pre><details><summary>Code</summary><pre>procedure EX_SUPPRIMER
+  &amp;&amp; Retirer et restructurer : extract, decompose, replace_with, wrap, unwrap, clear, smooth
+  locale soupe = web.BeautifulSoup(&quot;&lt;div&gt;&lt;p&gt;Un &lt;b&gt;très&lt;/b&gt; &lt;i&gt;beau&lt;/i&gt; jour&lt;script&gt;pub()&lt;/script&gt;&lt;/p&gt;&lt;p class=&#39;pub&#39;&gt;Publicité&lt;/p&gt;&lt;/div&gt;&quot;, &quot;html.parser&quot;)
+  locale retire = soupe.script:extract()
+  print(&quot;extrait :&quot;, retire, &quot;| reste :&quot;, soupe)
+  soupe:find(&quot;p&quot;, &quot;pub&quot;):decompose()
+  print(&quot;après decompose :&quot;, soupe)
+  soupe.b:unwrap()
+  print(&quot;après unwrap :&quot;, soupe.p, &quot;| chaînes :&quot;, soupe.p.contents)
+  soupe.p:smooth()
+  print(&quot;après smooth :&quot;, soupe.p.contents)
+  soupe.i:wrap(soupe:new_tag(&quot;mark&quot;))
+  print(&quot;après wrap :&quot;, soupe.p)
+  soupe.mark:replace_with(soupe:new_tag(&quot;br&quot;))
+  print(&quot;après replace_with :&quot;, soupe)
+  soupe.p:clear()
+  print(&quot;après clear :&quot;, soupe, &quot;| décomposé :&quot;, retire.decomposed)
+retourner</pre></details></section><section><h2>Sorties : str, prettify, decode_contents, formateurs (minimal, html, html5, aucun), encode</h2><small>BeautifulSoup : CSS, modification, sorties · EX_SORTIES</small><pre>str           : &lt;p class=&quot;a&quot;&gt;Crème &amp;amp; brûlée &amp;lt;3&lt;br/&gt;&lt;input disabled=&quot;&quot;/&gt;&lt;/p&gt;
+formatter html: &lt;p class=&quot;a&quot;&gt;Cr&amp;egrave;me &amp;amp; br&amp;ucirc;l&amp;eacute;e &amp;lt;3&lt;br/&gt;&lt;input disabled=&quot;&quot;/&gt;&lt;/p&gt;
+html5         : &lt;p class=&quot;a&quot;&gt;Cr&amp;egrave;me &amp;amp; br&amp;ucirc;l&amp;eacute;e &amp;lt;3&lt;br&gt;&lt;input disabled&gt;&lt;/p&gt;
+aucun         : &lt;p class=&quot;a&quot;&gt;Crème &amp; brûlée &lt;3&lt;br/&gt;&lt;input disabled=&quot;&quot;/&gt;&lt;/p&gt;
+decode_contents : Crème &amp;amp; brûlée &amp;lt;3&lt;br/&gt;&lt;input disabled=&quot;&quot;/&gt;
+encode        : b&#39;&lt;p class=&quot;a&quot;&gt;Cr\xe8me &amp;amp; br\xfbl\xe9e &amp;lt;3&lt;br/&gt;&lt;input disabled=&quot;&quot;/&gt;&lt;/p&gt;&#39;
+&lt;p class=&quot;a&quot;&gt;
+ Crème &amp;amp; brûlée &amp;lt;3
+ &lt;br/&gt;
+ &lt;input disabled=&quot;&quot;/&gt;
+&lt;/p&gt;
+&lt;p class=&quot;a&quot;&gt;
+    Crème &amp;amp; brûlée &amp;lt;3
+    &lt;br/&gt;
+    &lt;input disabled=&quot;&quot;/&gt;
+&lt;/p&gt;</pre><details><summary>Code</summary><pre>procedure EX_SORTIES
+  &amp;&amp; Sorties : str, prettify, decode_contents, formateurs (minimal, html, html5, aucun), encode
+  locale soupe = web.BeautifulSoup(&quot;&lt;p class=&#39;a&#39;&gt;Crème &amp;amp; brûlée &amp;lt;3&lt;br&gt;&lt;input disabled&gt;&lt;/p&gt;&quot;, &quot;html.parser&quot;)
+  print(&quot;str           :&quot;, soupe)
+  print(&quot;formatter html:&quot;, soupe:decode({formatter = &quot;html&quot;}))
+  print(&quot;html5         :&quot;, soupe:decode({formatter = &quot;html5&quot;}))
+  print(&quot;aucun         :&quot;, soupe:decode({formatter = faux}))
+  print(&quot;decode_contents :&quot;, soupe.p:decode_contents())
+  print(&quot;encode        :&quot;, web.repr(soupe.p:encode(&quot;latin-1&quot;)))
+  print(soupe:prettify())
+  print(soupe:prettify({formatter = web.HTMLFormatter({indent = 4})}))
+retourner</pre></details></section><section><h2>Comparer les analyseurs sur du HTML mal formé : html.parser, lxml, html5lib, xml</h2><small>BeautifulSoup : CSS, modification, sorties · EX_ANALYSEURS</small><pre>html.parser  &lt;p&gt;Un&lt;p&gt;Deux&lt;li&gt;a&lt;li&gt;b&lt;br/&gt;&lt;title&gt;X&lt;/title&gt;&lt;/li&gt;&lt;/li&gt;&lt;/p&gt;&lt;/p&gt;
+lxml         &lt;html&gt;&lt;head&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Un&lt;/p&gt;&lt;p&gt;Deux&lt;/p&gt;&lt;li&gt;a&lt;/li&gt;&lt;li&gt;b&lt;br/&gt;&lt;title&gt;X&lt;/title&gt;&lt;/li&gt;&lt;/body&gt;&lt;/html&gt;
+html5lib     &lt;html&gt;&lt;head&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Un&lt;/p&gt;&lt;p&gt;Deux&lt;/p&gt;&lt;li&gt;a&lt;/li&gt;&lt;li&gt;b&lt;br/&gt;&lt;title&gt;X&lt;/title&gt;&lt;/li&gt;&lt;/body&gt;&lt;/html&gt;
+xml          &lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;p&gt;Un&lt;p&gt;Deux&lt;li&gt;a&lt;li&gt;b&lt;br/&gt;&lt;TITLE&gt;X&lt;/TITLE&gt;&lt;/li&gt;&lt;/li&gt;&lt;/p&gt;&lt;/p&gt;
+balise vide auto-fermée : &lt;a&gt;&lt;b&gt;&lt;/b&gt;&lt;/a&gt; | &lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;a&gt;&lt;b/&gt;&lt;/a&gt;</pre><details><summary>Code</summary><pre>procedure EX_ANALYSEURS
+  &amp;&amp; Comparer les analyseurs sur du HTML mal formé : html.parser, lxml, html5lib, xml
+  locale bancal = &quot;&lt;p&gt;Un&lt;p&gt;Deux&lt;li&gt;a&lt;li&gt;b&lt;/ul&gt;&lt;br/&gt;&lt;TITLE&gt;X&lt;/Title&gt;&quot;
+  pour chaque a dans {&quot;html.parser&quot;, &quot;lxml&quot;, &quot;html5lib&quot;, &quot;xml&quot;}
+    print(web.ljust(a, 12), web.BeautifulSoup(bancal, a))
+  suivant
+  print(&quot;balise vide auto-fermée :&quot;, web.BeautifulSoup(&quot;&lt;a&gt;&lt;b/&gt;&lt;/a&gt;&quot;, &quot;html.parser&quot;), &quot;|&quot;, web.BeautifulSoup(&quot;&lt;a&gt;&lt;b/&gt;&lt;/a&gt;&quot;, &quot;xml&quot;))
+retourner</pre></details></section><section><h2>XML : flux RSS du site (espaces de noms dc:, CDATA) et plan du site</h2><small>BeautifulSoup : CSS, modification, sorties · EX_XML</small><pre>canal : Librairie des Tilleuls — nouveautés | is_xml : True
+- Les Algorithmes de Mme Pli | Inès Ferrand | Sciences
+- La Géométrie des nuages | Inès Ferrand | Sciences
+- L&#39;Atlas des vents oubliés | Théo Valrose | Voyage
+- Le Dernier Tramway | Bastien Morel | Roman
+- Le Phare des Brumes | Armand Lescure | Policier
+description (CDATA lue comme texte) : &lt;p&gt;Une mathématicienne explique les algorithmes avec des pliages de papier.&lt;/p&gt;
+12 pages | images : 12 | préfixe : url image
+&lt;url&gt;&lt;loc&gt;http://127.0.0.1/librairie/livre/1&lt;/loc&gt;&lt;lastmod&gt;2019-01-01&lt;/lastmod&gt;&lt;image:image&gt;&lt;image:loc&gt;http://127.0.0.1/couvertures/1.jpg&lt;/image:loc&gt;&lt;/image:image&gt;&lt;/url&gt;</pre><details><summary>Code</summary><pre>procedure EX_XML
+  &amp;&amp; XML : flux RSS du site (espaces de noms dc:, CDATA) et plan du site
+  locale r = web.get(SERVEUR + &quot;/librairie/flux.rss&quot;)
+  locale x = web.BeautifulSoup(r.content, &quot;xml&quot;)
+  print(&quot;canal :&quot;, x.channel.title.string, &quot;| is_xml :&quot;, x.is_xml)
+  pour chaque item dans x:find_all(&quot;item&quot;)
+    print(&quot;-&quot;, item.title.text, &quot;|&quot;, item:find(&quot;dc:creator&quot;).text, &quot;|&quot;, item.category.text)
+  suivant
+  print(&quot;description (CDATA lue comme texte) :&quot;, x.item.description.string)
+  locale plan = web.BeautifulSoup(web.get(SERVEUR + &quot;/librairie/plan.xml&quot;).content, &quot;xml&quot;)
+  print(#plan:find_all(&quot;url&quot;), &quot;pages | images :&quot;, #plan:find_all(&quot;image:image&quot;), &quot;| préfixe :&quot;, plan:find(&quot;loc&quot;, {recursive = vrai}).parent.name, plan:find(&quot;image:loc&quot;).prefix)
+  print(plan.url)
+retourner</pre></details></section><section><h2>SoupStrainer : n&#39;analyser que ce qui intéresse (parse_only)</h2><small>BeautifulSoup : CSS, modification, sorties · EX_STRAINER</small><pre>16 liens conservés ; premier : &lt;a class=&quot;logo&quot; href=&quot;/librairie/&quot;&gt;Librairie des Tilleuls&lt;/a&gt;
+[&#39;18,50\xa0€&#39;, &#39;21,90\xa0€&#39;, &#39;29,00\xa0€&#39;, &#39;34,00\xa0€&#39;, &#39;16,00\xa0€&#39;]</pre><details><summary>Code</summary><pre>procedure EX_STRAINER
+  &amp;&amp; SoupStrainer : n&#39;analyser que ce qui intéresse (parse_only)
+  locale html_ = web.get(SERVEUR + &quot;/librairie/catalogue&quot;).text
+  locale seulement_liens = web.SoupStrainer(&quot;a&quot;)
+  locale s = web.BeautifulSoup(html_, &quot;html.parser&quot;, {parse_only = seulement_liens})
+  print(#s.contents, &quot;liens conservés ; premier :&quot;, s.contents[1])
+  locale prix = web.BeautifulSoup(html_, &quot;html.parser&quot;, {parse_only = web.SoupStrainer(&quot;p&quot;, &quot;prix&quot;)})
+  print(LIST_TEXTES(prix:find_all(&quot;p&quot;)))
+retourner
+
+fonction LIST_TEXTES(l)
+  &amp;&amp; textes (nettoyés) d&#39;une liste de balises
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x:get_text(&quot; &quot;, vrai))
+  suivant
+retourner r</pre></details></section><section><h2>Encodages des documents : UnicodeDammit, from_encoding, original_encoding</h2><small>BeautifulSoup : CSS, modification, sorties · EX_UNICODEDAMMIT</small><pre>octets : b&#39;&lt;p&gt;No\xebl \xe0 Saint-\xc9tienne, 25 \x80&lt;/p&gt;&#39;
+détecté : windows-1252 → &lt;p&gt;Noël à Saint-Étienne, 25 €&lt;/p&gt;
+&lt;p&gt;Noël à Saint-Étienne, 25 &lt;/p&gt;
+Noël à Saint-Étienne, 25 € | windows-1252
+None</pre><details><summary>Code</summary><pre>procedure EX_UNICODEDAMMIT
+  &amp;&amp; Encodages des documents : UnicodeDammit, from_encoding, original_encoding
+  locale octets_ = web.encode(&quot;&lt;p&gt;Noël à Saint-Étienne, 25 €&lt;/p&gt;&quot;, &quot;windows-1252&quot;)
+  print(&quot;octets :&quot;, web.repr(octets_))
+  locale d = web.UnicodeDammit(octets_)
+  print(&quot;détecté :&quot;, d.original_encoding, &quot;→&quot;, d.unicode_markup)
+  print(web.UnicodeDammit(octets_, {&quot;latin-1&quot;}).unicode_markup)
+  locale s = web.BeautifulSoup(octets_, &quot;html.parser&quot;, {from_encoding = &quot;windows-1252&quot;})
+  print(s.p.string, &quot;|&quot;, s.original_encoding)
+  print(web.BeautifulSoup(&quot;&lt;p&gt;déjà&lt;/p&gt;&quot;, &quot;html.parser&quot;).original_encoding)
+retourner</pre></details></section><section><h2>Lire un tableau HTML en liste de dictionnaires (en-têtes → valeurs), puis calculer</h2><small>BeautifulSoup : CSS, modification, sorties · EX_TABLEAU_HTML</small><pre>[{&#39;Durée (h)&#39;: &#39;3&#39;, &#39;Mois&#39;: &#39;Novembre&#39;, &#39;Travaux&#39;: &#39;Plantation&#39;},
+ {&#39;Durée (h)&#39;: &#39;1,5&#39;, &#39;Mois&#39;: &#39;Mars&#39;, &#39;Travaux&#39;: &#39;Paillage&#39;},
+ {&#39;Durée (h)&#39;: &#39;0,5&#39;, &#39;Mois&#39;: &#39;Juillet&#39;, &#39;Travaux&#39;: &#39;Arrosage&#39;}]
+durée totale : 5 h</pre><details><summary>Code</summary><pre>procedure EX_TABLEAU_HTML
+  &amp;&amp; Lire un tableau HTML en liste de dictionnaires (en-têtes → valeurs), puis calculer
+  locale soupe = web.BeautifulSoup(DOC_ARTICLE(), &quot;html.parser&quot;)
+  locale lignes = soupe:select(&quot;table.calendrier tr&quot;)
+  locale entetes = LIST_TEXTES(lignes[1]:find_all(&quot;th&quot;))
+  locale tableau = {}
+  pour i = 2 a #lignes
+    locale d = web.dict()
+    locale cellules = lignes[i]:find_all(&quot;td&quot;)
+    pour j = 1 a #entetes
+      d[entetes[j]] = cellules[j]:get_text(nul, vrai)
+    suivant
+    inserer(tableau, d)
+  suivant
+  pprint(tableau)
+  locale total = 0
+  pour chaque d dans tableau
+    total += web.float(d[&quot;Durée (h)&quot;])
+  suivant
+  print(&quot;durée totale :&quot;, total, &quot;h&quot;)
+retourner
+
+fonction DOC_ARTICLE()
+  &amp;&amp; un article de blog fictif : métadonnées, menu, script, style, commentaire, tableau
+  locale doc = [[&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Planter un tilleul &amp;mdash; Carnet du jardin&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Choisir, planter et tailler un tilleul au jardin.&quot;&gt;
+  &lt;meta name=&quot;author&quot; content=&quot;Rose Jardinier&quot;&gt;
+  &lt;meta property=&quot;og:title&quot; content=&quot;Planter un tilleul&quot;&gt;
+  &lt;meta property=&quot;og:image&quot; content=&quot;/images/tilleul.jpg&quot;&gt;
+  &lt;link rel=&quot;canonical&quot; href=&quot;https://carnet.exemple/articles/tilleul&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/site.css&quot;&gt;
+  &lt;style&gt;body { font-family: serif; }&lt;/style&gt;
+  &lt;script&gt;var statistiques = {&quot;pages&quot;: 3};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav class=&quot;menu&quot;&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; | &lt;a href=&quot;/articles/&quot;&gt;Articles&lt;/a&gt; | &lt;a href=&quot;https://autre.exemple/partenaire&quot;&gt;Partenaire&lt;/a&gt;&lt;/nav&gt;
+  &lt;article id=&quot;principal&quot; data-categorie=&quot;arbres&quot;&gt;
+    &lt;h1&gt;Planter un tilleul&lt;/h1&gt;
+    &lt;p class=&quot;chapo&quot;&gt;Le tilleul aime les sols &lt;em&gt;profonds&lt;/em&gt; et &lt;strong&gt;frais&lt;/strong&gt;.&lt;/p&gt;
+    &lt;!-- TODO : ajouter des photos --&gt;
+    &lt;h2&gt;Calendrier&lt;/h2&gt;
+    &lt;table class=&quot;calendrier&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Mois&lt;/th&gt;&lt;th&gt;Travaux&lt;/th&gt;&lt;th&gt;Durée (h)&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Novembre&lt;/td&gt;&lt;td&gt;Plantation&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Mars&lt;/td&gt;&lt;td&gt;Paillage&lt;/td&gt;&lt;td&gt;1,5&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Juillet&lt;/td&gt;&lt;td&gt;Arrosage&lt;/td&gt;&lt;td&gt;0,5&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;h2&gt;Conseils&lt;/h2&gt;
+    &lt;ul class=&quot;conseils&quot;&gt;
+      &lt;li class=&quot;important&quot;&gt;Creuser un trou deux fois plus large que la motte.&lt;/li&gt;
+      &lt;li&gt;Arroser abondamment&amp;nbsp;la première année.&lt;/li&gt;
+      &lt;li class=&quot;important rappel&quot;&gt;Tailler en hiver, hors gel.&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p&gt;Voir aussi &lt;a href=&quot;/articles/erable&quot;&gt;l&#39;érable&lt;/a&gt; et &lt;a href=&quot;../articles/chene#taille&quot;&gt;le chêne&lt;/a&gt;.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;footer&gt;&lt;p&gt;&amp;copy; 2026 Carnet du jardin (site fictif)&lt;/p&gt;&lt;/footer&gt;
+  &lt;script src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+]]
+retourner doc
+
+fonction LIST_TEXTES(l)
+  &amp;&amp; textes (nettoyés) d&#39;une liste de balises
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x:get_text(&quot; &quot;, vrai))
+  suivant
+retourner r</pre></details></section><section><h2>Parcourir toutes les pages du catalogue (lien rel=next) et collecter titre, auteur, prix, stock</h2><small>Scraping : Requests + BeautifulSoup · EX_SCRAPER_CATALOGUE</small><pre>3 pages, 12 livres
+Les Jardins de Valmorée        Hélène Castagnier   18.50 € 
+Le Phare des Brumes            Armand Lescure      21.90 € 
+Cuisine des quatre saisons     Margot Delaunay     29.00 € (épuisé)
+L&#39;Atlas des vents oubliés      Théo Valrose        34.00 € 
+Mémoires d&#39;un horloger         Bastien Morel       16.00 € 
+La Géométrie des nuages        Inès Ferrand        24.50 € 
+Petit traité du jardin sec     Hélène Castagnier   19.90 € 
+Nuit blanche à Saint-Aubert    Armand Lescure       9.90 € 
+Le Goût du sel                 Margot Delaunay     27.00 € 
+Carnets de l&#39;Altiplano         Théo Valrose        22.00 € (épuisé)
+Les Algorithmes de Mme Pli     Inès Ferrand        26.00 € 
+Le Dernier Tramway             Bastien Morel       20.00 € 
+prix moyen : 22.39 €</pre><details><summary>Code</summary><pre>procedure EX_SCRAPER_CATALOGUE
+  &amp;&amp; Parcourir toutes les pages du catalogue (lien rel=next) et collecter titre, auteur, prix, stock
+  locale s = web.Session_()
+  locale url_page = SERVEUR + &quot;/librairie/catalogue&quot;
+  locale livres = {}
+  locale pages = 0
+  tantque url_page &lt;&gt; nul
+    locale soupe = web.BeautifulSoup(s:get(url_page).text, &quot;html.parser&quot;)
+    pages += 1
+    pour chaque art dans soupe:select(&quot;article.livre&quot;)
+      locale prix = web.float(remplacertexte(STRIP_EURO(art:select_one(&quot;.prix&quot;).text), &quot;,&quot;, &quot;.&quot;))
+      inserer(livres, {titre = art.h2.a.text, auteur = art:select_one(&quot;.auteur a&quot;).text, prix = prix, dispo = art:select_one(&quot;.stock.en-stock&quot;) &lt;&gt; NONE})
+    suivant
+    locale suivant_ = soupe:select_one(&quot;nav.pagination a[rel=next]&quot;)
+    si suivant_ &lt;&gt; NONE
+      url_page = web.urljoin(url_page, suivant_[&quot;href&quot;])
+    sinon
+      url_page = nul
+    finsi
+  fintantque
+  print(pages, &quot;pages,&quot;, #livres, &quot;livres&quot;)
+  pour chaque l dans livres
+    print(web.ljust(l.titre, 30), web.ljust(l.auteur, 18), web.rjust(chaine(l.prix, 1, 2), 6), &quot;€&quot;, sisinon(l.dispo, &quot;&quot;, &quot;(épuisé)&quot;))
+  suivant
+  locale total = 0
+  pour chaque l dans livres
+    total += l.prix
+  suivant
+  print(&quot;prix moyen :&quot;, chaine(total / #livres, 1, 2), &quot;€&quot;)
+retourner
+
+fonction STRIP_EURO(t)
+  &amp;&amp; « 18,50 € » → « 18,50 » (espace insécable comprise)
+retourner web.strip(t, &quot; €&quot; + car(160))</pre></details></section><section><h2>Fiche d&#39;un livre : données structurées JSON-LD, tableau de caractéristiques, avis</h2><small>Scraping : Requests + BeautifulSoup · EX_SCRAPER_FICHE</small><pre>JSON-LD : La Géométrie des nuages — Inès Ferrand | 24.50 EUR | InStock
+caractéristiques : {&#39;ISBN&#39;: &#39;978-2-9000-0006-6&#39;, &#39;Année&#39;: &#39;2023&#39;, &#39;Genre&#39;: &#39;Sciences&#39;, &#39;Pages&#39;: &#39;224&#39;, &#39;Prix&#39;: &#39;24,50\xa0€&#39;}
+avis de Camille (5/5) : Impossible à lâcher !
+avis de Yanis (3/5) : Bien, mais un peu long au milieu.
+résumé : Pourquoi les nuages ont-ils ces formes ? Une promenade entre physique et poésie.
+bouton désactivé : False</pre><details><summary>Code</summary><pre>procedure EX_SCRAPER_FICHE
+  &amp;&amp; Fiche d&#39;un livre : données structurées JSON-LD, tableau de caractéristiques, avis
+  locale soupe = web.BeautifulSoup(web.get(SERVEUR + &quot;/librairie/livre/6&quot;).text, &quot;html.parser&quot;)
+  locale ld = web.loads(soupe:find(&quot;script&quot;, {type = &quot;application/ld+json&quot;}).string)
+  print(&quot;JSON-LD :&quot;, ld.name, &quot;—&quot;, ld.author.name, &quot;|&quot;, ld.offers.price, ld.offers.priceCurrency, &quot;|&quot;, ld.offers.availability)
+  locale fiche = web.dict()
+  pour chaque tr dans soupe:select(&quot;table.caracteristiques tr&quot;)
+    fiche[tr.th:get_text(nul, vrai)] = tr.td:get_text(nul, vrai)
+  suivant
+  print(&quot;caractéristiques :&quot;, fiche)
+  pour chaque avis dans soupe:select(&quot;#avis .avis&quot;)
+    print(&quot;avis de&quot;, avis:select_one(&quot;.lecteur&quot;).text, &quot;(&quot; + avis[&quot;data-note&quot;] + &quot;/5) :&quot;, avis.p.text)
+  suivant
+  print(&quot;résumé :&quot;, soupe:select_one(&quot;p.resume&quot;).text)
+  print(&quot;bouton désactivé :&quot;, soupe:select_one(&quot;form button&quot;):has_attr(&quot;disabled&quot;))
+retourner</pre></details></section><section><h2>Se connecter : lire le jeton CSRF du formulaire, envoyer identifiants, cookie de session, page privée</h2><small>Scraping : Requests + BeautifulSoup · EX_CONNEXION</small><pre>sans connexion → redirigé vers /librairie/connexion
+champs du formulaire : [&#39;csrf_token&#39;, &#39;identifiant&#39;, &#39;motdepasse&#39;, &#39;retour&#39;] | jeton : csrf-9ebf4dbf9a1b
+après POST : 200 /librairie/compte | historique : [&lt;Response [303]&gt;]
+cookies de session : [&#39;visite&#39;, &#39;session&#39;]
+Bonjour, lecteur
+   [&#39;C-1042&#39;, &#39;2026-01-14&#39;, &#39;Le Phare des Brumes&#39;, &#39;21,90\xa0€&#39;, &#39;Livrée&#39;]
+   [&#39;C-1077&#39;, &#39;2026-02-03&#39;, &#39;La Géométrie des nuages&#39;, &#39;24,50\xa0€&#39;, &#39;Livrée&#39;]
+   [&#39;C-1105&#39;, &#39;2026-03-21&#39;, &#39;Les Algorithmes de Mme Pli&#39;, &#39;26,00\xa0€&#39;, &#39;En préparation&#39;]
+autre session, mauvais jeton : Jeton CSRF invalide.</pre><details><summary>Code</summary><pre>procedure EX_CONNEXION
+  &amp;&amp; Se connecter : lire le jeton CSRF du formulaire, envoyer identifiants, cookie de session, page privée
+  locale s = web.Session_()
+  locale r = s:get(SERVEUR + &quot;/librairie/compte&quot;)
+  print(&quot;sans connexion → redirigé vers&quot;, web.urlparse(r.url).path)
+  locale soupe = web.BeautifulSoup(r.text, &quot;html.parser&quot;)
+  locale form = soupe:find(&quot;form&quot;, {id = &quot;connexion&quot;})
+  locale champs = web.dict()
+  pour chaque entree dans form:find_all(&quot;input&quot;)
+    champs[entree[&quot;name&quot;]] = entree:get(&quot;value&quot;, &quot;&quot;)
+  suivant
+  print(&quot;champs du formulaire :&quot;, web.dict_keys(champs), &quot;| jeton :&quot;, champs[&quot;csrf_token&quot;])
+  champs[&quot;identifiant&quot;] = &quot;lecteur&quot;
+  champs[&quot;motdepasse&quot;] = &quot;tilleul&quot;
+  r = s:post(web.urljoin(r.url, form[&quot;action&quot;]), {data = champs})
+  print(&quot;après POST :&quot;, r.status_code, web.urlparse(r.url).path, &quot;| historique :&quot;, r.history)
+  print(&quot;cookies de session :&quot;, web.list(s.cookies:keys()))
+  soupe = web.BeautifulSoup(r.text, &quot;html.parser&quot;)
+  print(soupe.h1.text)
+  pour chaque ligne dans soupe:select(&quot;#commandes tbody tr&quot;)
+    print(&quot;  &quot;, LIST_TEXTES(ligne:find_all(&quot;td&quot;)))
+  suivant
+  champs[&quot;motdepasse&quot;] = &quot;erreur&quot;
+  r = web.Session_():post(SERVEUR + &quot;/librairie/connexion&quot;, {data = champs})
+  print(&quot;autre session, mauvais jeton :&quot;, web.BeautifulSoup(r.text, &quot;html.parser&quot;):select_one(&quot;.erreur&quot;).text)
+retourner
+
+fonction LIST_TEXTES(l)
+  &amp;&amp; textes (nettoyés) d&#39;une liste de balises
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x:get_text(&quot; &quot;, vrai))
+  suivant
+retourner r</pre></details></section><section><h2>Collecter les liens d&#39;une page : URL absolues, internes / externes, sans doublons</h2><small>Scraping : Requests + BeautifulSoup · EX_LIENS</small><pre>4 liens internes : [&#39;/&#39;, &#39;/articles/&#39;, &#39;/articles/chene&#39;, &#39;/articles/erable&#39;]
+1 liens externes : [&#39;https://autre.exemple/partenaire&#39;]
+liens &lt;link&gt; : [&#39;https://carnet.exemple/articles/tilleul&#39;, &#39;/css/site.css&#39;]</pre><details><summary>Code</summary><pre>procedure EX_LIENS
+  &amp;&amp; Collecter les liens d&#39;une page : URL absolues, internes / externes, sans doublons
+  locale base_page = &quot;https://carnet.exemple/articles/tilleul&quot;
+  locale soupe = web.BeautifulSoup(DOC_ARTICLE(), &quot;html.parser&quot;)
+  locale internes = {}, externes = {}
+  locale vus = {}
+  pour chaque a dans soupe:find_all(&quot;a&quot;, {href = vrai})
+    locale absolu = web.urldefrag(web.urljoin(base_page, a[&quot;href&quot;]))[1]
+    si non vus[absolu]
+      vus[absolu] = vrai
+      si web.urlparse(absolu).netloc = web.urlparse(base_page).netloc
+        inserer(internes, web.urlparse(absolu).path)
+      sinon
+        inserer(externes, absolu)
+      finsi
+    finsi
+  suivant
+  print(#internes, &quot;liens internes :&quot;, web.sorted(internes))
+  print(#externes, &quot;liens externes :&quot;, web.list(externes))
+  print(&quot;liens &lt;link&gt; :&quot;, LIST_ATTR(soupe:find_all(&quot;link&quot;), &quot;href&quot;))
+retourner
+
+fonction DOC_ARTICLE()
+  &amp;&amp; un article de blog fictif : métadonnées, menu, script, style, commentaire, tableau
+  locale doc = [[&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Planter un tilleul &amp;mdash; Carnet du jardin&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Choisir, planter et tailler un tilleul au jardin.&quot;&gt;
+  &lt;meta name=&quot;author&quot; content=&quot;Rose Jardinier&quot;&gt;
+  &lt;meta property=&quot;og:title&quot; content=&quot;Planter un tilleul&quot;&gt;
+  &lt;meta property=&quot;og:image&quot; content=&quot;/images/tilleul.jpg&quot;&gt;
+  &lt;link rel=&quot;canonical&quot; href=&quot;https://carnet.exemple/articles/tilleul&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/site.css&quot;&gt;
+  &lt;style&gt;body { font-family: serif; }&lt;/style&gt;
+  &lt;script&gt;var statistiques = {&quot;pages&quot;: 3};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav class=&quot;menu&quot;&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; | &lt;a href=&quot;/articles/&quot;&gt;Articles&lt;/a&gt; | &lt;a href=&quot;https://autre.exemple/partenaire&quot;&gt;Partenaire&lt;/a&gt;&lt;/nav&gt;
+  &lt;article id=&quot;principal&quot; data-categorie=&quot;arbres&quot;&gt;
+    &lt;h1&gt;Planter un tilleul&lt;/h1&gt;
+    &lt;p class=&quot;chapo&quot;&gt;Le tilleul aime les sols &lt;em&gt;profonds&lt;/em&gt; et &lt;strong&gt;frais&lt;/strong&gt;.&lt;/p&gt;
+    &lt;!-- TODO : ajouter des photos --&gt;
+    &lt;h2&gt;Calendrier&lt;/h2&gt;
+    &lt;table class=&quot;calendrier&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Mois&lt;/th&gt;&lt;th&gt;Travaux&lt;/th&gt;&lt;th&gt;Durée (h)&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Novembre&lt;/td&gt;&lt;td&gt;Plantation&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Mars&lt;/td&gt;&lt;td&gt;Paillage&lt;/td&gt;&lt;td&gt;1,5&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Juillet&lt;/td&gt;&lt;td&gt;Arrosage&lt;/td&gt;&lt;td&gt;0,5&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;h2&gt;Conseils&lt;/h2&gt;
+    &lt;ul class=&quot;conseils&quot;&gt;
+      &lt;li class=&quot;important&quot;&gt;Creuser un trou deux fois plus large que la motte.&lt;/li&gt;
+      &lt;li&gt;Arroser abondamment&amp;nbsp;la première année.&lt;/li&gt;
+      &lt;li class=&quot;important rappel&quot;&gt;Tailler en hiver, hors gel.&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p&gt;Voir aussi &lt;a href=&quot;/articles/erable&quot;&gt;l&#39;érable&lt;/a&gt; et &lt;a href=&quot;../articles/chene#taille&quot;&gt;le chêne&lt;/a&gt;.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;footer&gt;&lt;p&gt;&amp;copy; 2026 Carnet du jardin (site fictif)&lt;/p&gt;&lt;/footer&gt;
+  &lt;script src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+]]
+retourner doc
+
+fonction LIST_ATTR(l, nom)
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x[nom])
+  suivant
+retourner r</pre></details></section><section><h2>Métadonnées d&#39;une page : titre, langue, meta description, Open Graph, URL canonique</h2><small>Scraping : Requests + BeautifulSoup · EX_METADONNEES</small><pre>titre    : Planter un tilleul — Carnet du jardin
+langue   : fr | charset : utf-8
+description : Choisir, planter et tailler un tilleul au jardin.
+Open Graph : {&#39;og:title&#39;: &#39;Planter un tilleul&#39;, &#39;og:image&#39;: &#39;/images/tilleul.jpg&#39;}
+canonique : https://carnet.exemple/articles/tilleul
+feuilles de style : [&#39;/css/site.css&#39;] | scripts : [&#39;/js/app.js&#39;]</pre><details><summary>Code</summary><pre>procedure EX_METADONNEES
+  &amp;&amp; Métadonnées d&#39;une page : titre, langue, meta description, Open Graph, URL canonique
+  locale soupe = web.BeautifulSoup(DOC_ARTICLE(), &quot;html.parser&quot;)
+  print(&quot;titre    :&quot;, soupe.title.string)
+  print(&quot;langue   :&quot;, soupe.html[&quot;lang&quot;], &quot;| charset :&quot;, soupe:find(&quot;meta&quot;, {charset = vrai})[&quot;charset&quot;])
+  print(&quot;description :&quot;, soupe:find(&quot;meta&quot;, {attrs = {name = &quot;description&quot;}})[&quot;content&quot;])
+  locale og = web.dict()
+  pour chaque m dans soupe:select(&quot;meta[property^=&#39;og:&#39;]&quot;)
+    og[m[&quot;property&quot;]] = m[&quot;content&quot;]
+  suivant
+  print(&quot;Open Graph :&quot;, og)
+  print(&quot;canonique :&quot;, soupe:find(&quot;link&quot;, {rel = &quot;canonical&quot;})[&quot;href&quot;])
+  print(&quot;feuilles de style :&quot;, LIST_ATTR(soupe:find_all(&quot;link&quot;, {rel = &quot;stylesheet&quot;}), &quot;href&quot;), &quot;| scripts :&quot;, LIST_ATTR(soupe:find_all(&quot;script&quot;, {src = vrai}), &quot;src&quot;))
+retourner
+
+fonction DOC_ARTICLE()
+  &amp;&amp; un article de blog fictif : métadonnées, menu, script, style, commentaire, tableau
+  locale doc = [[&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Planter un tilleul &amp;mdash; Carnet du jardin&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Choisir, planter et tailler un tilleul au jardin.&quot;&gt;
+  &lt;meta name=&quot;author&quot; content=&quot;Rose Jardinier&quot;&gt;
+  &lt;meta property=&quot;og:title&quot; content=&quot;Planter un tilleul&quot;&gt;
+  &lt;meta property=&quot;og:image&quot; content=&quot;/images/tilleul.jpg&quot;&gt;
+  &lt;link rel=&quot;canonical&quot; href=&quot;https://carnet.exemple/articles/tilleul&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/site.css&quot;&gt;
+  &lt;style&gt;body { font-family: serif; }&lt;/style&gt;
+  &lt;script&gt;var statistiques = {&quot;pages&quot;: 3};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav class=&quot;menu&quot;&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; | &lt;a href=&quot;/articles/&quot;&gt;Articles&lt;/a&gt; | &lt;a href=&quot;https://autre.exemple/partenaire&quot;&gt;Partenaire&lt;/a&gt;&lt;/nav&gt;
+  &lt;article id=&quot;principal&quot; data-categorie=&quot;arbres&quot;&gt;
+    &lt;h1&gt;Planter un tilleul&lt;/h1&gt;
+    &lt;p class=&quot;chapo&quot;&gt;Le tilleul aime les sols &lt;em&gt;profonds&lt;/em&gt; et &lt;strong&gt;frais&lt;/strong&gt;.&lt;/p&gt;
+    &lt;!-- TODO : ajouter des photos --&gt;
+    &lt;h2&gt;Calendrier&lt;/h2&gt;
+    &lt;table class=&quot;calendrier&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Mois&lt;/th&gt;&lt;th&gt;Travaux&lt;/th&gt;&lt;th&gt;Durée (h)&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Novembre&lt;/td&gt;&lt;td&gt;Plantation&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Mars&lt;/td&gt;&lt;td&gt;Paillage&lt;/td&gt;&lt;td&gt;1,5&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Juillet&lt;/td&gt;&lt;td&gt;Arrosage&lt;/td&gt;&lt;td&gt;0,5&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;h2&gt;Conseils&lt;/h2&gt;
+    &lt;ul class=&quot;conseils&quot;&gt;
+      &lt;li class=&quot;important&quot;&gt;Creuser un trou deux fois plus large que la motte.&lt;/li&gt;
+      &lt;li&gt;Arroser abondamment&amp;nbsp;la première année.&lt;/li&gt;
+      &lt;li class=&quot;important rappel&quot;&gt;Tailler en hiver, hors gel.&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p&gt;Voir aussi &lt;a href=&quot;/articles/erable&quot;&gt;l&#39;érable&lt;/a&gt; et &lt;a href=&quot;../articles/chene#taille&quot;&gt;le chêne&lt;/a&gt;.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;footer&gt;&lt;p&gt;&amp;copy; 2026 Carnet du jardin (site fictif)&lt;/p&gt;&lt;/footer&gt;
+  &lt;script src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+]]
+retourner doc
+
+fonction LIST_ATTR(l, nom)
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x[nom])
+  suivant
+retourner r</pre></details></section><section><h2>Extraire le texte « propre » : retirer scripts, styles, commentaires, menus ; normaliser les espaces</h2><small>Scraping : Requests + BeautifulSoup · EX_NETTOYER</small><pre>Planter un tilleul
+Le tilleul aime les sols profonds et frais .
+Calendrier
+Mois Travaux Durée (h)
+Novembre Plantation 3
+Mars Paillage 1,5
+Juillet Arrosage 0,5
+Conseils
+Creuser un trou deux fois plus large que la motte.
+Arroser abondamment la première année.
+Tailler en hiver, hors gel.
+Voir aussi l&#39;érable et le chêne .
+---
+mots : 47</pre><details><summary>Code</summary><pre>procedure EX_NETTOYER
+  &amp;&amp; Extraire le texte « propre » : retirer scripts, styles, commentaires, menus ; normaliser les espaces
+  locale soupe = web.BeautifulSoup(DOC_ARTICLE(), &quot;html.parser&quot;)
+  pour chaque t dans soupe({&quot;script&quot;, &quot;style&quot;, &quot;nav&quot;, &quot;footer&quot;})
+    t:decompose()
+  suivant
+  pour chaque c dans soupe:find_all({string = @EST_COMMENTAIRE})
+    c:extract()
+  suivant
+  locale lignes = {}
+  pour chaque bloc dans soupe.article:find_all({&quot;h1&quot;, &quot;h2&quot;, &quot;p&quot;, &quot;li&quot;, &quot;tr&quot;})
+    inserer(lignes, web.re_sub(&quot;\\s+&quot;, &quot; &quot;, bloc:get_text(&quot; &quot;, vrai)))
+  suivant
+  print(joindre(lignes, car(10)))
+  print(&quot;---&quot;)
+  print(&quot;mots :&quot;, #web.re_findall(&quot;\\w+&quot;, soupe.article.text))
+retourner
+
+fonction DOC_ARTICLE()
+  &amp;&amp; un article de blog fictif : métadonnées, menu, script, style, commentaire, tableau
+  locale doc = [[&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Planter un tilleul &amp;mdash; Carnet du jardin&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Choisir, planter et tailler un tilleul au jardin.&quot;&gt;
+  &lt;meta name=&quot;author&quot; content=&quot;Rose Jardinier&quot;&gt;
+  &lt;meta property=&quot;og:title&quot; content=&quot;Planter un tilleul&quot;&gt;
+  &lt;meta property=&quot;og:image&quot; content=&quot;/images/tilleul.jpg&quot;&gt;
+  &lt;link rel=&quot;canonical&quot; href=&quot;https://carnet.exemple/articles/tilleul&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/site.css&quot;&gt;
+  &lt;style&gt;body { font-family: serif; }&lt;/style&gt;
+  &lt;script&gt;var statistiques = {&quot;pages&quot;: 3};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav class=&quot;menu&quot;&gt;&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt; | &lt;a href=&quot;/articles/&quot;&gt;Articles&lt;/a&gt; | &lt;a href=&quot;https://autre.exemple/partenaire&quot;&gt;Partenaire&lt;/a&gt;&lt;/nav&gt;
+  &lt;article id=&quot;principal&quot; data-categorie=&quot;arbres&quot;&gt;
+    &lt;h1&gt;Planter un tilleul&lt;/h1&gt;
+    &lt;p class=&quot;chapo&quot;&gt;Le tilleul aime les sols &lt;em&gt;profonds&lt;/em&gt; et &lt;strong&gt;frais&lt;/strong&gt;.&lt;/p&gt;
+    &lt;!-- TODO : ajouter des photos --&gt;
+    &lt;h2&gt;Calendrier&lt;/h2&gt;
+    &lt;table class=&quot;calendrier&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Mois&lt;/th&gt;&lt;th&gt;Travaux&lt;/th&gt;&lt;th&gt;Durée (h)&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Novembre&lt;/td&gt;&lt;td&gt;Plantation&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Mars&lt;/td&gt;&lt;td&gt;Paillage&lt;/td&gt;&lt;td&gt;1,5&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Juillet&lt;/td&gt;&lt;td&gt;Arrosage&lt;/td&gt;&lt;td&gt;0,5&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;h2&gt;Conseils&lt;/h2&gt;
+    &lt;ul class=&quot;conseils&quot;&gt;
+      &lt;li class=&quot;important&quot;&gt;Creuser un trou deux fois plus large que la motte.&lt;/li&gt;
+      &lt;li&gt;Arroser abondamment&amp;nbsp;la première année.&lt;/li&gt;
+      &lt;li class=&quot;important rappel&quot;&gt;Tailler en hiver, hors gel.&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p&gt;Voir aussi &lt;a href=&quot;/articles/erable&quot;&gt;l&#39;érable&lt;/a&gt; et &lt;a href=&quot;../articles/chene#taille&quot;&gt;le chêne&lt;/a&gt;.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;footer&gt;&lt;p&gt;&amp;copy; 2026 Carnet du jardin (site fictif)&lt;/p&gt;&lt;/footer&gt;
+  &lt;script src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+]]
+retourner doc
+
+fonction EST_COMMENTAIRE(s)
+retourner web.type_noeud(s) = &quot;Comment&quot;</pre></details></section><section><h2>Analyser un formulaire : action, méthode, champs, cases, listes ; construire puis envoyer la requête</h2><small>Scraping : Requests + BeautifulSoup · EX_FORMULAIRE</small><pre>action : /librairie/lettre | méthode : POST
+  champ courriel | type : email | obligatoire : True | indication : vous@exemple.org
+  case rythme cochée : True
+  select theme : [&#39;tous&#39;, &#39;romans&#39;, &#39;sciences&#39;] → choisi : tous
+200 Votre demande a bien été reçue (rythme=mensuel&amp;theme=tous&amp;courriel=lecteur%40exemple.org).</pre><details><summary>Code</summary><pre>procedure EX_FORMULAIRE
+  &amp;&amp; Analyser un formulaire : action, méthode, champs, cases, listes ; construire puis envoyer la requête
+  locale page = web.get(SERVEUR + &quot;/librairie/&quot;)
+  locale form = web.BeautifulSoup(page.text, &quot;html.parser&quot;):select_one(&quot;#lettre form&quot;)
+  print(&quot;action :&quot;, form[&quot;action&quot;], &quot;| méthode :&quot;, majuscule(form[&quot;method&quot;]))
+  locale donnees = web.dict()
+  pour chaque element dans form:select(&quot;input, select, textarea&quot;)
+    locale nom = element[&quot;name&quot;]
+    si element.name = &quot;select&quot;
+      locale choix = element:select_one(&quot;option[selected]&quot;) ou element:select_one(&quot;option&quot;)
+      donnees[nom] = choix[&quot;value&quot;]
+      print(&quot;  select&quot;, nom, &quot;:&quot;, LIST_ATTR(element:find_all(&quot;option&quot;), &quot;value&quot;), &quot;→ choisi :&quot;, choix[&quot;value&quot;])
+    sinonsi element:get(&quot;type&quot;) = &quot;checkbox&quot;
+      si element:has_attr(&quot;checked&quot;)
+        donnees[nom] = element[&quot;value&quot;]
+      finsi
+      print(&quot;  case&quot;, nom, &quot;cochée :&quot;, element:has_attr(&quot;checked&quot;))
+    sinon
+      print(&quot;  champ&quot;, nom, &quot;| type :&quot;, element:get(&quot;type&quot;), &quot;| obligatoire :&quot;, element:has_attr(&quot;required&quot;), &quot;| indication :&quot;, element:get(&quot;placeholder&quot;))
+    finsi
+  suivant
+  donnees[&quot;courriel&quot;] = &quot;lecteur@exemple.org&quot;
+  locale r = web.post(web.urljoin(page.url, form[&quot;action&quot;]), {data = donnees})
+  print(r.status_code, web.BeautifulSoup(r.text, &quot;html.parser&quot;):select_one(&quot;.confirmation&quot;).text)
+retourner
+
+fonction LIST_ATTR(l, nom)
+  locale r = web.list()
+  pour chaque x dans l
+    inserer(r, x[nom])
+  suivant
+retourner r</pre></details></section><section><h2>Soumettre une recherche (GET) puis analyser les résultats</h2><small>Scraping : Requests + BeautifulSoup · EX_RECHERCHE</small><pre>q=jardin → 2 résultat(s) pour « jardin »
+     Les Jardins de Valmorée (/librairie/livre/1)
+     Petit traité du jardin sec (/librairie/livre/7)
+q=île → 1 résultat(s) pour « île »
+     Le Phare des Brumes (/librairie/livre/2)
+q=xyz → 0 résultat(s) pour « xyz »</pre><details><summary>Code</summary><pre>procedure EX_RECHERCHE
+  &amp;&amp; Soumettre une recherche (GET) puis analyser les résultats
+  pour chaque q dans {&quot;jardin&quot;, &quot;île&quot;, &quot;xyz&quot;}
+    locale r = web.get(SERVEUR + &quot;/librairie/recherche&quot;, {params = {q = q}})
+    locale soupe = web.BeautifulSoup(r.text, &quot;html.parser&quot;)
+    print(web.unquote_plus(web.urlparse(r.url).query), &quot;→&quot;, soupe:select_one(&quot;.resultats&quot;).text)
+    pour chaque a dans soupe:select(&quot;article h2 a&quot;)
+      print(&quot;    &quot;, a.text, &quot;(&quot; + a[&quot;href&quot;] + &quot;)&quot;)
+    suivant
+  suivant
+retourner</pre></details></section><section><h2>Convertir un flux RSS en JSON (liste de dictionnaires) avec dates lisibles</h2><small>Scraping : Requests + BeautifulSoup · EX_RSS_JSON</small><pre>[
+  {
+    &quot;titre&quot;: &quot;Les Algorithmes de Mme Pli&quot;,
+    &quot;auteur&quot;: &quot;Inès Ferrand&quot;,
+    &quot;lien&quot;: &quot;/librairie/livre/11&quot;,
+    &quot;date&quot;: &quot;2024-03-11&quot;,
+    &quot;resume&quot;: &quot;Une mathématicienne explique les algorithmes avec des pliages de papier.&quot;
+  },
+  {
+    &quot;titre&quot;: &quot;La Géométrie des nuages&quot;,
+    &quot;auteur&quot;: &quot;Inès Ferrand&quot;,
+    &quot;lien&quot;: &quot;/librairie/livre/6&quot;,
+    &quot;date&quot;: &quot;2023-03-06&quot;,
+    &quot;resume&quot;: &quot;Pourquoi les nuages ont-ils ces formes ? Une promenade entre physique et poésie.&quot;
+  },
+  {
+    &quot;titre&quot;: &quot;L&#39;Atlas des vents oubliés&quot;,
+    &quot;auteur&quot;: &quot;Théo Valrose&quot;,
+    &quot;lien&quot;: &quot;/librairie/livre/4&quot;,
+    &quot;date&quot;: &quot;2022-03-04&quot;,
+    &quot;resume&quot;: &quot;Une carte imaginaire des vents, de la tramontane au zéphyr des steppes.&quot;
+  },
+  {
+    &quot;titre&quot;: &quot;Le Dernier Tramway&quot;,
+    &quot;auteur&quot;: &quot;Bastien Morel&quot;,
+    &quot;lien&quot;: &quot;/librairie/livre/12&quot;,
+    &quot;date&quot;: &quot;2022-03-12&quot;,
+    &quot;resume&quot;: &quot;Le soir où la ville ferme sa dernière ligne de tramway, cinq passagers se racontent.&quot;
+  },
+  {
+    &quot;titre&quot;: &quot;Le Phare des Brumes&quot;,
+    &quot;auteur&quot;: &quot;Armand Lescure&quot;,
+    &quot;lien&quot;: &quot;/librairie/livre/2&quot;,
+    &quot;date&quot;: &quot;2021-03-02&quot;,
+    &quot;resume&quot;: &quot;Sur une île bretonne coupée du monde, le gardien du phare a disparu.&quot;
+  }
+]</pre><details><summary>Code</summary><pre>procedure EX_RSS_JSON
+  &amp;&amp; Convertir un flux RSS en JSON (liste de dictionnaires) avec dates lisibles
+  locale x = web.BeautifulSoup(web.get(SERVEUR + &quot;/librairie/flux.rss&quot;).content, &quot;xml&quot;)
+  locale sortie = {}
+  pour chaque item dans x:find_all(&quot;item&quot;)
+    locale d = web.dict()
+    d[&quot;titre&quot;] = item.title.text
+    d[&quot;auteur&quot;] = item:find(&quot;dc:creator&quot;).text
+    d[&quot;lien&quot;] = web.urlparse(item.link.text).path
+    d[&quot;date&quot;] = web.date_iso(web.parsedate(item.pubDate.text))
+    d[&quot;resume&quot;] = web.BeautifulSoup(item.description.text, &quot;html.parser&quot;):get_text()
+    inserer(sortie, d)
+  suivant
+  print(web.dumps(web.list(sortie), {indent = 2, ensure_ascii = faux}))
+retourner</pre></details></section><section><h2>Enrichir les données de l&#39;API JSON avec la page HTML de chaque livre (épuisés uniquement)</h2><small>Scraping : Requests + BeautifulSoup · EX_API_ET_HTML</small><pre>Cuisine des quatre saisons | épuisé | genre : Cuisine | note des lecteurs : 4
+Carnets de l&#39;Altiplano | épuisé | genre : Voyage | note des lecteurs : 4</pre><details><summary>Code</summary><pre>procedure EX_API_ET_HTML
+  &amp;&amp; Enrichir les données de l&#39;API JSON avec la page HTML de chaque livre (épuisés uniquement)
+  locale s = web.Session_()
+  locale page = s:get(SERVEUR + &quot;/api/livres&quot;, {params = {per_page = 12}}):json()
+  pour chaque l dans page.livres
+    si l.stock = 0
+      locale soupe = web.BeautifulSoup(s:get(SERVEUR + &quot;/librairie/livre/&quot; + l.id).text, &quot;html.parser&quot;)
+      locale moyenne = 0
+      locale avis = soupe:select(&quot;#avis .avis&quot;)
+      pour chaque a dans avis
+        moyenne += web.int(a[&quot;data-note&quot;])
+      suivant
+      print(l.titre, &quot;| épuisé | genre :&quot;, soupe:select_one(&quot;table.caracteristiques tr:nth-child(3) td&quot;).text, &quot;| note des lecteurs :&quot;, moyenne / #avis)
+    finsi
+  suivant
+retourner</pre></details></section>

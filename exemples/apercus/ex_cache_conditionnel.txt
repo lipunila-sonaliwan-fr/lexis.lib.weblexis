@@ -1,0 +1,4 @@
+1re requête : 200 | ETag : "livre-2-v1" | Last-Modified : Mon, 02 Mar 2026 10:00:00 GMT
+If-None-Match : 304 Not Modified | corps : ''
+If-Modified-Since : 304
+date HTTP : Thu, 01 Jan 1970 00:00:00 GMT → 0

@@ -1,0 +1,9 @@
+sans connexion → redirigé vers /librairie/connexion
+champs du formulaire : ['csrf_token', 'identifiant', 'motdepasse', 'retour'] | jeton : csrf-9ebf4dbf9a1b
+après POST : 200 /librairie/compte | historique : [<Response [303]>]
+cookies de session : ['visite', 'session']
+Bonjour, lecteur
+   ['C-1042', '2026-01-14', 'Le Phare des Brumes', '21,90\xa0€', 'Livrée']
+   ['C-1077', '2026-02-03', 'La Géométrie des nuages', '24,50\xa0€', 'Livrée']
+   ['C-1105', '2026-03-21', 'Les Algorithmes de Mme Pli', '26,00\xa0€', 'En préparation']
+autre session, mauvais jeton : Jeton CSRF invalide.

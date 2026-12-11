@@ -1,0 +1,2 @@
+pas d'accès à Internet ici : ConnectionError
+(même code, même résultat qu'avec SERVEUR + '/get')

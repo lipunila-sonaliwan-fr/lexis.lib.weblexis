@@ -1,0 +1,4 @@
+réponse en moins de 5 s : 200
+ReadTimeout : HTTPConnectionPool(host='127.0.0.1', port=8765): Read timed out. (read timeout=0.5)
+est un Timeout : True | est un ConnectionError : False
+tuple (3, 0.5) → ReadTimeout

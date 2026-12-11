@@ -1,0 +1,37 @@
+[
+  {
+    "titre": "Les Algorithmes de Mme Pli",
+    "auteur": "Inès Ferrand",
+    "lien": "/librairie/livre/11",
+    "date": "2024-03-11",
+    "resume": "Une mathématicienne explique les algorithmes avec des pliages de papier."
+  },
+  {
+    "titre": "La Géométrie des nuages",
+    "auteur": "Inès Ferrand",
+    "lien": "/librairie/livre/6",
+    "date": "2023-03-06",
+    "resume": "Pourquoi les nuages ont-ils ces formes ? Une promenade entre physique et poésie."
+  },
+  {
+    "titre": "L'Atlas des vents oubliés",
+    "auteur": "Théo Valrose",
+    "lien": "/librairie/livre/4",
+    "date": "2022-03-04",
+    "resume": "Une carte imaginaire des vents, de la tramontane au zéphyr des steppes."
+  },
+  {
+    "titre": "Le Dernier Tramway",
+    "auteur": "Bastien Morel",
+    "lien": "/librairie/livre/12",
+    "date": "2022-03-12",
+    "resume": "Le soir où la ville ferme sa dernière ligne de tramway, cinq passagers se racontent."
+  },
+  {
+    "titre": "Le Phare des Brumes",
+    "auteur": "Armand Lescure",
+    "lien": "/librairie/livre/2",
+    "date": "2021-03-02",
+    "resume": "Sur une île bretonne coupée du monde, le gardien du phare a disparu."
+  }
+]

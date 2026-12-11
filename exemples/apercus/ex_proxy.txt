@@ -1,0 +1,4 @@
+réponse : 200 | URL demandée au proxy : http://site-fictif.exemple/get?page=1 | Host : site-fictif.exemple
+Proxy-Authorization : Basic YWdlbnQ6c2VjcmV0
+session : {'origin': '127.0.0.1'}
+ProxyError

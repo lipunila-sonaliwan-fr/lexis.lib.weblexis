@@ -1,0 +1,12 @@
+{"titre": "Le Go\u00fbt du sel", "prix": 27, "tags": ["recettes", "sel"], "epuise": false, "\u00e9dition": null}
+{"epuise": false, "prix": 27, "tags": ["recettes", "sel"], "titre": "Le Goût du sel", "édition": null}
+{
+  "a": [
+    1,
+    2
+  ],
+  "b": {}
+}
+{'nom': 'Zoé', 'notes': [12, 15.5, None], 'actif': True, 'adresse': {'ville': 'Villefleurie'}} | type : table
+Zoé 15.5 None Villefleurie | accès par crochets : Villefleurie
+JSONDecodeError : Expecting property name enclosed in double quotes: line 1 column 15 (char 14)

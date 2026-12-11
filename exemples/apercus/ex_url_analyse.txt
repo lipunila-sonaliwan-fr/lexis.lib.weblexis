@@ -1,0 +1,7 @@
+ParseResult(scheme='https', netloc='lecteur:secret@librairie.exemple:8443', path='/livres/2', params='v=1', query='tri=prix&page=3', fragment='avis')
+scheme : https | hostname : librairie.exemple | port : 8443
+username : lecteur | password : secret
+path : /livres/2 | params : v=1 | query : tri=prix&page=3 | fragment : avis
+geturl : https://lecteur:secret@librairie.exemple:8443/livres/2;v=1?tri=prix&page=3#avis
+remplacer : http://miroir.exemple/livres/2;v=1?tri=prix&page=3
+SplitResult(scheme='', netloc='cdn.exemple', path='/a.js', query='', fragment='')

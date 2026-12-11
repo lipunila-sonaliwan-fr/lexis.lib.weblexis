@@ -1,0 +1,9 @@
+/dossier/%C3%A9t%C3%A9%202026/plan%20%26%20notes.pdf
+a%2Fb%20c | a+b%26c%3Dd
+café crème | a b+c
+q=th%C3%A9+vert&page=2&actif=True
+tag=a&tag=b | x=1&x=2
+{'tri': ['prix'], 'tag': ['roman', 'poche']}
+{'tri': ['prix'], 'tag': ['roman', 'poche'], 'vide': ['']}
+[('tri', 'prix'), ('tag', 'roman'), ('tag', 'poche')]
+http://exemple.org/un%20chemin/%C3%A9?x=a%20b

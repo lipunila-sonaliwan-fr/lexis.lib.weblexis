@@ -1,0 +1,6 @@
+Content-Type envoyé : application/x-www-form-urlencoded
+corps envoyé : nom=Zo%C3%A9+Martin&ville=Villefleurie&options=lettre&options=ateliers
+{'nom': 'Zoé Martin',
+ 'options': ['lettre', 'ateliers'],
+ 'ville': 'Villefleurie'}
+'ligne 1\nligne 2'

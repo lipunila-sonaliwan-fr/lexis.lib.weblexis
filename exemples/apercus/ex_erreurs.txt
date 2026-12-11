@@ -1,0 +1,6 @@
+serveur absent → ConnectionError | RequestException : True | ValueError : False
+schéma manquant → MissingSchema | RequestException : True | ValueError : True
+schéma non pris en charge → InvalidSchema | RequestException : True | ValueError : True
+hôte manquant → InvalidURL | RequestException : True | ValueError : True
+JSON invalide → JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+mro : ['JSONDecodeError', 'InvalidJSONError', 'RequestException', 'IOError', 'OSError', 'ValueError', 'Exception']

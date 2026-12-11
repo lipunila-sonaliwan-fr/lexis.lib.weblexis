@@ -1,0 +1,7 @@
+"Il était une fois trois petites sœurs ; elles s'appelaient\nElsie,\nLacie et\nTillie ;\net elles vivaient au fond d'un puits."
+Il était une fois trois petites sœurs ; elles s'appelaient Elsie , Lacie et Tillie ;
+et elles vivaient au fond d'un puits.
+Il était une fois trois petites sœurs ; elles s'appelaient | Elsie | , | Lacie | et | Tillie | ;
+et elles vivaient au fond d'un puits.
+string d'un <a> : Elsie | d'un <p> à plusieurs enfants : None
+["L'histoire du Loir", "L'histoire du Loir", "Il était une fois trois petites sœurs ; elles s'appelaient", 'Elsie', ',', 'Lacie', 'et', 'Tillie', ";\net elles vivaient au fond d'un puits.", '...']

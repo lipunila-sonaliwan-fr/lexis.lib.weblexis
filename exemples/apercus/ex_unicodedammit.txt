@@ -1,0 +1,5 @@
+octets : b'<p>No\xebl \xe0 Saint-\xc9tienne, 25 \x80</p>'
+détecté : windows-1252 → <p>Noël à Saint-Étienne, 25 €</p>
+<p>Noël à Saint-Étienne, 25 </p>
+Noël à Saint-Étienne, 25 € | windows-1252
+None

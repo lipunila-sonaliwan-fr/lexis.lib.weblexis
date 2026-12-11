@@ -1,0 +1,5 @@
+page 1 / 3 : 5 livres | Link next : True
+page 2 / 3 : 5 livres | Link next : True
+page 3 / 3 : 2 livres | Link next : False
+12 titres : ['Les Jardins de Valmorée', 'Le Phare des Brumes', 'Cuisine des quatre saisons', "L'Atlas des vents oubliés", "Mémoires d'un horloger", 'La Géométrie des nuages', 'Petit traité du jardin sec', 'Nuit blanche à Saint-Aubert', 'Le Goût du sel', "Carnets de l'Altiplano", 'Les Algorithmes de Mme Pli', 'Le Dernier Tramway']
+X-Total-Count : 12

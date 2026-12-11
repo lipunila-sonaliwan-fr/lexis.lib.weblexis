@@ -1,0 +1,9 @@
+canal : Librairie des Tilleuls — nouveautés | is_xml : True
+- Les Algorithmes de Mme Pli | Inès Ferrand | Sciences
+- La Géométrie des nuages | Inès Ferrand | Sciences
+- L'Atlas des vents oubliés | Théo Valrose | Voyage
+- Le Dernier Tramway | Bastien Morel | Roman
+- Le Phare des Brumes | Armand Lescure | Policier
+description (CDATA lue comme texte) : <p>Une mathématicienne explique les algorithmes avec des pliages de papier.</p>
+12 pages | images : 12 | préfixe : url image
+<url><loc>http://127.0.0.1/librairie/livre/1</loc><lastmod>2019-01-01</lastmod><image:image><image:loc>http://127.0.0.1/couvertures/1.jpg</image:loc></image:image></url>

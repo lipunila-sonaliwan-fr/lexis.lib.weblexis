@@ -1,0 +1,6 @@
+envoyés : {'langue': 'fr', 'theme': 'sombre'}
+Set-Cookie : panier=3; Path=/, visite=1; Path=/
+r.cookies : <RequestsCookieJar[<Cookie panier=3 for 127.0.0.1/>, <Cookie visite=1 for 127.0.0.1/>]>
+dictionnaire : {'panier': '3', 'visite': '1'} | panier = 3
+<RequestsCookieJar[<Cookie jeton=x1 for 127.0.0.1/cookies>, <Cookie autre=y2 for 127.0.0.1/ailleurs>]>
+selon le chemin : {'jeton': 'x1'}

@@ -1,0 +1,6 @@
+q=jardin → 2 résultat(s) pour « jardin »
+     Les Jardins de Valmorée (/librairie/livre/1)
+     Petit traité du jardin sec (/librairie/livre/7)
+q=île → 1 résultat(s) pour « île »
+     Le Phare des Brumes (/librairie/livre/2)
+q=xyz → 0 résultat(s) pour « xyz »

@@ -1,0 +1,15 @@
+tr:nth-child(odd) td:first-child : ['Mars']
+tr:nth-of-type(n+3) : 2 lignes
+li:not(.important) : ['Arroser abondamment\xa0la première année.']
+li:last-child   : ['important', 'rappel']
+h2 + table      : ['calendrier']
+h2 ~ ul         : ['conseils']
+p:has(> em)     : ['Le tilleul aime les sols profonds et frais .']
+:is(h1, h2)     : 3
+:-soup-contains : ['Tailler en hiver, hors gel.']
+[class~=rappel] : 1 | [lang|=fr] : html
+[href$=erable]  : l'érable | [href*=chene] : ../articles/chene#taille
+[data-categorie=ARBRES i] : 1
+:root           : html | :empty : 0
+css.match / closest : True principal
+SelectorSyntaxError

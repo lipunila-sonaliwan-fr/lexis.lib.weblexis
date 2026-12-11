@@ -1,0 +1,6 @@
+Transfer-Encoding : chunked
+ligne 0 → {'source': 'galerie'}
+ligne 1 → {'source': 'galerie'}
+ligne 2 → {'source': 'galerie'}
+ligne 3 → {'source': 'galerie'}
+4 morceaux de 40 caractères ; le 3e : "y><p>Où êtes-vous ? À bientôt, cœur d'œu"

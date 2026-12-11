@@ -1,0 +1,4 @@
+Retry(total=3, connect=None, read=None, redirect=None, status=None)
+après nouvelles tentatives : 200 {'essai': 3, 'ok': True}
+sans Retry : 503 service momentanément indisponible
+RetryError : HTTPConnectionPool(host='127.0.0.1', port=8765): Max retries exceeded with url: /instable/… (Caused by ResponseError('too many 503 error responses'))

@@ -1,0 +1,10 @@
+<title>L'histoire du Loir</title>
+title | L'histoire du Loir | head
+<p class="titre"><b>L'histoire du Loir</b></p>
+['titre']
+<a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>
+[<a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>, <a class="soeur" href="http://exemple.org/lacie" id="lien2">Lacie</a>, <a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a>]
+<a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a>
+http://exemple.org/elsie
+http://exemple.org/lacie
+http://exemple.org/tillie

@@ -1,0 +1,4 @@
+Content-Type : multipart/form-data; boundary=…
+fichiers reçus : {'inventaire': 'titre;prix\nLe Goût du sel;27,00\n', 'note': 'texte libre'}
+champs reçus   : {'magasin': 'Villefleurie'}
+depuis le disque : {'piece': 'Bonjour depuis un fichier'}

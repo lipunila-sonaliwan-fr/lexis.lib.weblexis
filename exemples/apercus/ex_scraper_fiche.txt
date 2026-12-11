@@ -1,0 +1,6 @@
+JSON-LD : La Géométrie des nuages — Inès Ferrand | 24.50 EUR | InStock
+caractéristiques : {'ISBN': '978-2-9000-0006-6', 'Année': '2023', 'Genre': 'Sciences', 'Pages': '224', 'Prix': '24,50\xa0€'}
+avis de Camille (5/5) : Impossible à lâcher !
+avis de Yanis (3/5) : Bien, mais un peu long au milieu.
+résumé : Pourquoi les nuages ont-ils ces formes ? Une promenade entre physique et poésie.
+bouton désactivé : False

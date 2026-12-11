@@ -1,0 +1,6 @@
+<Response [200]>
+status_code : 200 | ok : True | reason : OK
+Content-Type : application/json
+url : http://127.0.0.1:8765/get
+clés du JSON : ['args', 'headers', 'origin', 'url']
+origin : 127.0.0.1 | User-Agent : python-requests/2.32.3 (weblexis 1.0)

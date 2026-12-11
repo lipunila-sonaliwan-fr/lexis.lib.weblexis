@@ -1,0 +1,4 @@
+[{'Durée (h)': '3', 'Mois': 'Novembre', 'Travaux': 'Plantation'},
+ {'Durée (h)': '1,5', 'Mois': 'Mars', 'Travaux': 'Paillage'},
+ {'Durée (h)': '0,5', 'Mois': 'Juillet', 'Travaux': 'Arrosage'}]
+durée totale : 5 h

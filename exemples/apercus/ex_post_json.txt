@@ -1,0 +1,4 @@
+Content-Type : application/json
+corps : {"client": "C-042", "lignes": [{"livre": 2, "quantite": 1}, {"livre": 6, "quantite": 2}], "cadeau": true, "note": null}
+le serveur a reçu : {'cadeau': True, 'client': 'C-042', 'lignes': [{'livre': 2, 'quantite': 1}, {'livre': 6, 'quantite': 2}], 'note': None}
+deuxième ligne : {'livre': 6, 'quantite': 2} | note : None True

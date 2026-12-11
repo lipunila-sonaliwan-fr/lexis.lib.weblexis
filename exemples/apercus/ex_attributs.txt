@@ -1,0 +1,6 @@
+{'href': '/x', 'class': ['btn', 'btn-primaire'], 'rel': ['next', 'nofollow'], 'data-id': '7', 'title': 'Dire "oui"'}
+class : ['btn', 'btn-primaire'] | rel : ['next', 'nofollow'] | data-id : 7 | title : Dire "oui"
+get absent : None | get avec défaut : _self
+has_attr : True False | get_attribute_list : ['/x']
+<a class="btn actif" href="/x" rel="next nofollow" target="_blank" title='Dire "oui"'>Suivant</a>
+en XML, class reste un texte : 'a b'

@@ -1,0 +1,11 @@
+[<title>L'histoire du Loir</title>] | nombre : 1
+["L'histoire du Loir"]
+titre par chaînage : L'histoire du Loir
+   NavigableString  "Il était une fois trois petites sœurs ; elles s'appelaient\n"
+   Tag              <a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>
+   NavigableString  ',\n'
+   Tag              <a class="soeur" href="http://exemple.org/lacie" id="lien2">Lacie</a>
+   NavigableString  ' et\n'
+   Tag              <a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a>
+   NavigableString  " ;\net elles vivaient au fond d'un puits."
+27 descendants dans le document, 2 dans le premier <p>

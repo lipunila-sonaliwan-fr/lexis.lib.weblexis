@@ -1,0 +1,10 @@
+Doctype          'html'
+Tag              <p>Prix : 5€ &amp; plus<!-- remise ? --><![CDATA[x < y]]>été ©</p>
+NavigableString  'Prix\xa0: 5€ & plus'
+Comment          ' remise ? '
+CData            'x < y'
+NavigableString  'été ©'
+<!DOCTYPE html>
+<p>Prix : 5€ &amp; plus<!-- remise ? --><![CDATA[x < y]]>été ©</p>
+commentaire : ' remise ? ' | texte : remise ?
+ ajouté 

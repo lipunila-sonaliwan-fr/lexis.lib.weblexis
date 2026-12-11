@@ -1,0 +1,7 @@
+extrait : <script>pub()</script> | reste : <div><p>Un <b>très</b> <i>beau</i> jour</p><p class="pub">Publicité</p></div>
+après decompose : <div><p>Un <b>très</b> <i>beau</i> jour</p></div>
+après unwrap : <p>Un très <i>beau</i> jour</p> | chaînes : ['Un ', 'très', ' ', <i>beau</i>, ' jour']
+après smooth : ['Un très ', <i>beau</i>, ' jour']
+après wrap : <p>Un très <mark><i>beau</i></mark> jour</p>
+après replace_with : <div><p>Un très <br/> jour</p></div>
+après clear : <div><p></p></div> | décomposé : False

@@ -1,0 +1,7 @@
+url finale : http://127.0.0.1:8765/get
+   302 http://127.0.0.1:8765/redirect/3 → /redirect/2
+   302 http://127.0.0.1:8765/redirect/2 → /redirect/1
+   302 http://127.0.0.1:8765/redirect/1 → /get
+sans suivre : 302 True /redirect/2 | suivante : http://127.0.0.1:8765/redirect/2
+POST puis 303 → GET http://127.0.0.1:8765/get
+TooManyRedirects : Exceeded 2 redirects.

@@ -1,0 +1,3 @@
+4 liens internes : ['/', '/articles/', '/articles/chene', '/articles/erable']
+1 liens externes : ['https://autre.exemple/partenaire']
+liens <link> : ['https://carnet.exemple/articles/tilleul', '/css/site.css']

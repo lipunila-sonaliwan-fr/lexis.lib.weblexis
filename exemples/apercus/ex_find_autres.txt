@@ -1,0 +1,7 @@
+'Elsie' → parent <a> : lien1 | parent <p> : ['histoire']
+frère suivant <a> : lien2 | tous : 2
+frère précédent <a> du 3e : lien2
+tous les <p> après le titre : 2
+chaînes suivantes : ['Tillie', " ;\net elles vivaient au fond d'un puits."]
+<p> précédent du dernier lien : ['histoire']
+tous les éléments précédents : 10

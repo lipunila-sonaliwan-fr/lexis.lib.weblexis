@@ -1,0 +1,4 @@
+200 image/png | flux terminé : False
+3 morceaux, taille du fichier : 83 octets
+signature PNG : b'\x89PNG\r\n\x1a\n'
+raw.read(4) : b'lNt\x92' | reste : b'\x13%".1\xa1'

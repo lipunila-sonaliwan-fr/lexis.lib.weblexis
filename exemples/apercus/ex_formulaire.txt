@@ -1,0 +1,5 @@
+action : /librairie/lettre | méthode : POST
+  champ courriel | type : email | obligatoire : True | indication : vous@exemple.org
+  case rythme cochée : True
+  select theme : ['tous', 'romans', 'sciences'] → choisi : tous
+200 Votre demande a bien été reçue (rythme=mensuel&theme=tous&courriel=lecteur%40exemple.org).

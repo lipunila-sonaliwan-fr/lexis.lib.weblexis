@@ -1,0 +1,5 @@
+Content-Type : text/html → encoding : ISO-8859-1 | détecté : Windows-1252
+texte : Déjà vu à Noël, garçon !
+forcé en utf-8 : D�j� vu � No�l, gar�on !
+depuis les octets : Déjà vu à Noël, garçon ! | original_encoding : iso-8859-1
+utf-8 : utf-8 | Où êtes-vous ? À bientôt, cœur d'œuvre — « déjà » ✓

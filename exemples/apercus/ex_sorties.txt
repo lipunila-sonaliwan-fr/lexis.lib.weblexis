@@ -1,0 +1,16 @@
+str           : <p class="a">Crème &amp; brûlée &lt;3<br/><input disabled=""/></p>
+formatter html: <p class="a">Cr&egrave;me &amp; br&ucirc;l&eacute;e &lt;3<br/><input disabled=""/></p>
+html5         : <p class="a">Cr&egrave;me &amp; br&ucirc;l&eacute;e &lt;3<br><input disabled></p>
+aucun         : <p class="a">Crème & brûlée <3<br/><input disabled=""/></p>
+decode_contents : Crème &amp; brûlée &lt;3<br/><input disabled=""/>
+encode        : b'<p class="a">Cr\xe8me &amp; br\xfbl\xe9e &lt;3<br/><input disabled=""/></p>'
+<p class="a">
+ Crème &amp; brûlée &lt;3
+ <br/>
+ <input disabled=""/>
+</p>
+<p class="a">
+    Crème &amp; brûlée &lt;3
+    <br/>
+    <input disabled=""/>
+</p>

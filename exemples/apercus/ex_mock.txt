@@ -1,0 +1,7 @@
+{'id': 1, 'nom': 'Ada'}
+201 mock://api.exemple/utilisateurs/2 | corps envoyé : {"nom": "Bob"}
+réponses successives : 503 ensoleillé
+dynamique : vous avez demandé mock://api.exemple/echo?x=42
+exception simulée : ConnectTimeout
+NoMockAddress : No mock address: GET mock://api.exemple/inconnu
+appels : 7

@@ -1,0 +1,7 @@
+html.parser  <p>Un<p>Deux<li>a<li>b<br/><title>X</title></li></li></p></p>
+lxml         <html><head></head><body><p>Un</p><p>Deux</p><li>a</li><li>b<br/><title>X</title></li></body></html>
+html5lib     <html><head></head><body><p>Un</p><p>Deux</p><li>a</li><li>b<br/><title>X</title></li></body></html>
+xml          <?xml version="1.0" encoding="utf-8"?>
+<p>Un<p>Deux<li>a<li>b<br/><TITLE>X</TITLE></li></li></p></p>
+balise vide auto-fermée : <a><b></b></a> | <?xml version="1.0" encoding="utf-8"?>
+<a><b/></a>

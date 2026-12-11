@@ -1,0 +1,6 @@
+PUT    : {'statut': 'lu'}
+PATCH  : {'note': 5}
+DELETE : {'id': '7'}
+HEAD   : 200 | corps : '' | Content-Length : 281
+OPTIONS: OPTIONS
+request: http://127.0.0.1:8765/anything/x?a=1

@@ -1,0 +1,8 @@
+parent : p ['histoire']
+ancêtres : ['p', 'body', 'html', '[document]']
+frère suivant : ' et\n'
+frère suivant du suivant : <a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a>
+frère précédent : ',\n'
+frères suivants (balises) : [<a class="soeur" href="http://exemple.org/tillie" id="lien3">Tillie</a>]
+élément suivant : 'Lacie' → ' et\n'
+élément précédent : ',\n'

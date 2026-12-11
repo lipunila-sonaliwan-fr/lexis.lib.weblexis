@@ -1,0 +1,13 @@
+b                 : [<b>L'histoire du Loir</b>]
+{a, b}            : 4 balises
+regex ^t          : ['title']
+vrai              : 11 balises
+class_ = titre    : [<p class="titre"><b>L'histoire du Loir</b></p>]
+2e arg = classe   : 2
+attrs href regex  : 2
+id présent        : 3
+string            : ['Elsie', 'Tillie']
+string regex      : [" ;\net elles vivaient au fond d'un puits."]
+limit = 2         : [<a class="soeur" href="http://exemple.org/elsie" id="lien1">Elsie</a>, <a class="soeur" href="http://exemple.org/lacie" id="lien2">Lacie</a>]
+non récursif      : [] [<title>L'histoire du Loir</title>]
+appel direct      : 3 | find : <a class="soeur" href="http://exemple.org/lacie" id="lien2">Lacie</a>

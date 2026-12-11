@@ -1,0 +1,10 @@
+{'Accept': '*/*',
+ 'Accept-Encoding': 'gzip, deflate',
+ 'Accept-Language': 'fr-FR',
+ 'Connection': 'keep-alive',
+ 'Host': '127.0.0.1:8765',
+ 'User-Agent': 'galerie-weblexis/1.0',
+ 'X-Trace': 'abc123'}
+application/json = application/json
+True (absent)
+{'Accept': 'text/html', 'Cache-Control': 'no-cache'} no-cache 2
